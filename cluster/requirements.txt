@@ -5,6 +5,7 @@
 vllm==0.19.1
 transformers>=5.5.0
 accelerate
+peft
 pillow
 numpy
 pyyaml

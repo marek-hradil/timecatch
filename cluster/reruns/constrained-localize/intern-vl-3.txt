@@ -1,0 +1,25 @@
+# Localize rerun with per-scene constrained decoding (decoding.py) — runs that had invalid answers.
+# Estimated 6.82 h from past sacct elapsed times.
+# slurm-time: 11:00:00
+# slurm-gpus: 1
+config/experiments/corrupt-localize-clevrer-intern-vl-3.yaml
+config/experiments/corrupt-localize-craft-intern-vl-3.yaml
+config/experiments/corrupt-localize-craft-long-intern-vl-3.yaml
+config/experiments/corrupt-localize-drive-lm-intern-vl-3.yaml
+config/experiments/corrupt-localize-mtl-aqa-intern-vl-3.yaml
+config/experiments/human-subset/human-swap-localize-clevrer-intern-vl-3.yaml
+config/experiments/human-subset/human-swap-localize-craft-intern-vl-3.yaml
+config/experiments/human-subset/human-swap-localize-drive-lm-intern-vl-3.yaml
+config/experiments/human-subset/human-swap-localize-mtl-aqa-intern-vl-3.yaml
+config/experiments/no-scene-desc/corrupt-localize-clevrer-intern-vl-3.yaml
+config/experiments/no-scene-desc/corrupt-localize-drive-lm-intern-vl-3.yaml
+config/experiments/no-scene-desc/corrupt-localize-mtl-aqa-intern-vl-3.yaml
+config/experiments/no-scene-desc/swap-localize-clevrer-intern-vl-3.yaml
+config/experiments/no-scene-desc/swap-localize-craft-intern-vl-3.yaml
+config/experiments/no-scene-desc/swap-localize-drive-lm-intern-vl-3.yaml
+config/experiments/no-scene-desc/swap-localize-mtl-aqa-intern-vl-3.yaml
+config/experiments/swap-localize-clevrer-intern-vl-3.yaml
+config/experiments/swap-localize-craft-intern-vl-3.yaml
+config/experiments/swap-localize-craft-long-intern-vl-3.yaml
+config/experiments/swap-localize-drive-lm-intern-vl-3.yaml
+config/experiments/swap-localize-mtl-aqa-intern-vl-3.yaml

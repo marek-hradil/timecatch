@@ -1,0 +1,6 @@
+# Localize rerun with per-scene constrained decoding (decoding.py) — runs that had invalid answers.
+# Estimated 0.27 h from past sacct elapsed times.
+# slurm-time: 01:00:00
+# slurm-gpus: 2
+config/experiments/swap-localize-drive-lm-qwen3-vl-32b.yaml
+config/experiments/swap-localize-mtl-aqa-qwen3-vl-32b.yaml

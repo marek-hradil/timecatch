@@ -1,0 +1,325 @@
+\begin{thebibliography}{37}
+\providecommand{\natexlab}[1]{#1}
+
+\bibitem[{Ates et~al.(2022)Ates, Ate{\c{s}}o{\u{g}}lu, Yi{\u{g}}it, Kesen,
+  Kobas, Erdem, Erdem, Goksun, and Yuret}]{ates2022craft}
+Tayfun Ates, M.~Ate{\c{s}}o{\u{g}}lu, {\c{C}}a{\u{g}}atay Yi{\u{g}}it, Ilker
+  Kesen, Mert Kobas, Erkut Erdem, Aykut Erdem, Tilbe Goksun, and Deniz Yuret.
+  2022.
+\newblock \href {https://doi.org/10.18653/v1/2022.findings-acl.205} {{CRAFT}: A
+  benchmark for causal reasoning about forces and in{T}eractions}.
+\newblock In \emph{Findings of the Association for Computational Linguistics:
+  ACL 2022}, pages 2602--2627, Dublin, Ireland. Association for Computational
+  Linguistics.
+
+\bibitem[{Bai et~al.(2025{\natexlab{a}})Bai, Cai, Chen, Chen, Chen, Cheng,
+  Deng, Ding, Gao, Ge, Ge, Guo, Huang, Huang, Huang, Hui, Jiang, Li, Li, Li,
+  Li, Lin, Lin, Liu, Liu, Liu, Liu, Liu, Liu, Lu, Luo, Lv, Men, Meng, Ren, Ren,
+  Song, Sun, Tang, Tu, Wan, Wang, Wang, Wang, Wang, Xie, Xu, Xu, Xu, Yang,
+  Yang, Yang, Yang, Yu, Zhang, Zhang, Zhang, Zheng, Zhong, Zhou, Zhou, Zhou,
+  Zhu, and Zhu}]{bai2025qwen3vltechnicalreport}
+Shuai Bai, Yuxuan Cai, Ruizhe Chen, Keqin Chen, Xionghui Chen, Zesen Cheng,
+  Lianghao Deng, Wei Ding, Chang Gao, Chunjiang Ge, Wenbin Ge, Zhifang Guo,
+  Qidong Huang, Jie Huang, Fei Huang, Binyuan Hui, Shutong Jiang, Zhaohai Li,
+  Mingsheng Li, and 45 others. 2025{\natexlab{a}}.
+\newblock \href {https://arxiv.org/abs/2511.21631} {Qwen3-vl technical report}.
+\newblock \emph{Preprint}, arXiv:2511.21631.
+
+\bibitem[{Bai et~al.(2025{\natexlab{b}})Bai, Chen, Liu, Wang, Ge, Song, Dang,
+  Wang, Wang, Tang, Zhong, Zhu, Yang, Li, Wan, Wang, Ding, Fu, Xu, Ye, Zhang,
+  Xie, Cheng, Zhang, Yang, Xu, and Lin}]{bai2025qwen25vltechnicalreport}
+Shuai Bai, Keqin Chen, Xuejing Liu, Jialin Wang, Wenbin Ge, Sibo Song, Kai
+  Dang, Peng Wang, Shijie Wang, Jun Tang, Humen Zhong, Yuanzhi Zhu, Mingkun
+  Yang, Zhaohai Li, Jianqiang Wan, Pengfei Wang, Wei Ding, Zheren Fu, Yiheng
+  Xu, and 8 others. 2025{\natexlab{b}}.
+\newblock \href {https://arxiv.org/abs/2502.13923} {Qwen2.5-vl technical
+  report}.
+\newblock \emph{Preprint}, arXiv:2502.13923.
+
+\bibitem[{Buch et~al.(2022)Buch, Eyzaguirre, Gaidon, Wu, Fei-Fei, and
+  Niebles}]{buch2022revisiting}
+Shyamal Buch, Crist{\'o}bal Eyzaguirre, Adrien Gaidon, Jiajun Wu, Li~Fei-Fei,
+  and Juan~Carlos Niebles. 2022.
+\newblock Revisiting the" video" in video-language understanding.
+\newblock In \emph{Proceedings of the IEEE/CVF conference on computer vision
+  and pattern recognition}, pages 2917--2927.
+
+\bibitem[{Cores et~al.(2025)Cores, Dorkenwald, Mucientes, Snoek, and
+  Asano}]{cores2025losttimenewtemporal}
+Daniel Cores, Michael Dorkenwald, Manuel Mucientes, Cees G.~M. Snoek, and
+  Yuki~M. Asano. 2025.
+\newblock \href {https://arxiv.org/abs/2410.07752} {Lost in time: A new
+  temporal benchmark for {V}ideo{LLM}s}.
+\newblock \emph{Preprint}, arXiv:2410.07752.
+
+\bibitem[{Gani et~al.(2025)Gani, Bharadwaj, Naseer, Khan, and
+  Khan}]{gani-etal-2025-vane}
+Hanan Gani, Rohit Bharadwaj, Muzammal Naseer, Fahad~Shahbaz Khan, and Salman
+  Khan. 2025.
+\newblock \href {https://doi.org/10.18653/v1/2025.findings-naacl.171}
+  {{VANE}-bench: Video anomaly evaluation benchmark for conversational {LMM}s}.
+\newblock In \emph{Findings of the Association for Computational Linguistics:
+  NAACL 2025}, pages 3123--3140, Albuquerque, New Mexico. Association for
+  Computational Linguistics.
+
+\bibitem[{{Google DeepMind}(2025)}]{gemma4modelcard}
+{Google DeepMind}. 2025.
+\newblock \href {https://ai.google.dev/gemma/docs/core/model_card_4} {Gemma 4
+  {M}odel {C}ard}.
+
+\bibitem[{Goyal et~al.(2017)Goyal, Khot, Summers-Stay, Batra, and
+  Parikh}]{goyal2017making}
+Yash Goyal, Tejas Khot, Douglas Summers-Stay, Dhruv Batra, and Devi Parikh.
+  2017.
+\newblock Making the {V} in {VQA} {M}atter: Elevating the role of image
+  understanding in visual question answering.
+\newblock In \emph{Proceedings of the IEEE conference on computer vision and
+  pattern recognition}, pages 6904--6913.
+
+\bibitem[{Hu et~al.(2022)Hu, yelong shen, Wallis, Allen-Zhu, Li, Wang, Wang,
+  and Chen}]{hu2022lora}
+Edward~J Hu, yelong shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean
+  Wang, Lu~Wang, and Weizhu Chen. 2022.
+\newblock \href {https://openreview.net/forum?id=nZeVKeeFYf9} {Lo{RA}: Low-rank
+  adaptation of large language models}.
+\newblock In \emph{International Conference on Learning Representations}.
+
+\bibitem[{Jang et~al.(2017)Jang, Song, Yu, Kim, and Kim}]{jang2017tgif}
+Yunseok Jang, Yale Song, Youngjae Yu, Youngjin Kim, and Gunhee Kim. 2017.
+\newblock {TGIF-QA}: Toward spatio-temporal reasoning in visual question
+  answering.
+\newblock In \emph{Proceedings of the IEEE conference on computer vision and
+  pattern recognition}, pages 2758--2766.
+
+\bibitem[{Kawaharazuka et~al.(2025)Kawaharazuka, Oh, Yamada, Posner, and
+  Zhu}]{kawaharazuka2025vision}
+Kento Kawaharazuka, Jihoon Oh, Jun Yamada, Ingmar Posner, and Yuke Zhu. 2025.
+\newblock Vision-language-action models for robotics: A review towards
+  real-world applications.
+\newblock \emph{IEEE Access}.
+
+\bibitem[{Krojer et~al.(2025)Krojer, Komeili, Ross, Garrido, Sinha, Ballas, and
+  Assran}]{krojer2025shortcut}
+Benno Krojer, Mojtaba Komeili, Candace Ross, Quentin Garrido, Koustuv Sinha,
+  Nicolas Ballas, and Mido Assran. 2025.
+\newblock A shortcut-aware {V}ideo-{QA} benchmark for physical understanding
+  via minimal video pairs.
+\newblock \emph{Transactions on Machine Learning Research}.
+
+\bibitem[{Kwon et~al.(2023)Kwon, Li, Zhuang, Sheng, Zheng, Yu, Gonzalez, Zhang,
+  and Stoica}]{kwon2023efficient}
+Woosuk Kwon, Zhuohan Li, Siyuan Zhuang, Ying Sheng, Lianmin Zheng, Cody~Hao Yu,
+  Joseph~E. Gonzalez, Hao Zhang, and Ion Stoica. 2023.
+\newblock Efficient memory management for large language model serving with
+  pagedattention.
+\newblock In \emph{Proceedings of the ACM SIGOPS 29th Symposium on Operating
+  Systems Principles}.
+
+\bibitem[{Lei et~al.(2023)Lei, Berg, and Bansal}]{lei2023revealing}
+Jie Lei, Tamara Berg, and Mohit Bansal. 2023.
+\newblock \href {https://doi.org/10.18653/v1/2023.acl-long.29} {Revealing
+  single frame bias for {Video-and-Language} learning}.
+\newblock In \emph{Proceedings of the 61st Annual Meeting of the Association
+  for Computational Linguistics (Volume 1: Long Papers)}, pages 487--507,
+  Toronto, Canada. Association for Computational Linguistics.
+
+\bibitem[{Li et~al.(2026)Li, Zhao, Zhang, Mitra, Nyandwi, and
+  Bertasius}]{li2026timeblind}
+Baiqi Li, Kangyi Zhao, Ce~Zhang, Chancharik Mitra, Jean de~Dieu Nyandwi, and
+  Gedas Bertasius. 2026.
+\newblock {TimeBlind}: {A} {S}patio-{T}emporal {C}ompositionality {B}enchmark
+  for {V}ideo {LLM}s.
+\newblock \emph{arXiv preprint arXiv:2602.00288}.
+
+\bibitem[{Li et~al.(2025{\natexlab{a}})Li, Im, and Fazli}]{li2025vidhalluc}
+Chaoyu Li, Eun~Woo Im, and Pooyan Fazli. 2025{\natexlab{a}}.
+\newblock {VidHalluc}: Evaluating temporal hallucinations in multimodal large
+  language models for video understanding.
+\newblock In \emph{Proceedings of the IEEE/CVF Conference on Computer Vision
+  and Pattern Recognition}, pages 13723--13733.
+
+\bibitem[{Li et~al.(2025{\natexlab{b}})Li, He, Wang, Li, Wang, Luo, Wang, Wang,
+  and Qiao}]{li2025videochat}
+KunChang Li, Yinan He, Yi~Wang, Yizhuo Li, Wenhai Wang, Ping Luo, Yali Wang,
+  Limin Wang, and Yu~Qiao. 2025{\natexlab{b}}.
+\newblock {VideoChat}: Chat-centric video understanding.
+\newblock \emph{Science China Information Sciences}, 68(10):200102.
+
+\bibitem[{Liu et~al.(2024)Liu, Li, Liu, Wang, Ren, Li, Chen, Sun, and
+  Hou}]{liu2024tempcompass}
+Yuanxin Liu, Shicheng Li, Yi~Liu, Yuxiang Wang, Shuhuai Ren, Lei Li, Sishuo
+  Chen, Xu~Sun, and Lu~Hou. 2024.
+\newblock \href {https://doi.org/10.18653/v1/2024.findings-acl.517}
+  {{T}emp{C}ompass: Do video {LLM}s really understand videos?}
+\newblock In \emph{Findings of the Association for Computational Linguistics:
+  ACL 2024}, pages 8731--8772, Bangkok, Thailand. Association for Computational
+  Linguistics.
+
+\bibitem[{Parmar and Morris(2019)}]{parmar2019and}
+Paritosh Parmar and Brendan~Tran Morris. 2019.
+\newblock What and how well you performed? a multitask learning approach to
+  action quality assessment.
+\newblock In \emph{Proceedings of the IEEE/CVF conference on computer vision
+  and pattern recognition}, pages 304--313.
+
+\bibitem[{Shangguan et~al.(2025)Shangguan, Li, Ding, Zheng, Zhao, Fitzgerald,
+  and Cohan}]{shangguan2025tomato}
+Ziyao Shangguan, Chuhan Li, Yuxuan Ding, Yanan Zheng, Yilun Zhao, Tesca
+  Fitzgerald, and Arman Cohan. 2025.
+\newblock {TOMATO}: Assessing visual temporal reasoning capabilities in
+  multimodal foundation models.
+\newblock In \emph{International Conference on Learning Representations},
+  volume 2025, pages 7593--7734.
+
+\bibitem[{Sima et~al.(2024)Sima, Renz, Chitta, Chen, Zhang, Xie,
+  Bei{\ss}wenger, Luo, Geiger, and Li}]{sima2024drivelm}
+Chonghao Sima, Katrin Renz, Kashyap Chitta, Li~Chen, Hanxue Zhang, Chengen Xie,
+  Jens Bei{\ss}wenger, Ping Luo, Andreas Geiger, and Hongyang Li. 2024.
+\newblock {DriveLM}: Driving with graph visual question answering.
+\newblock In \emph{European conference on computer vision}, pages 256--274.
+  Springer.
+
+\bibitem[{Song et~al.(2025)Song, Du, Paperno, and Gatt}]{song2025burn}
+Yingjin Song, Yupei Du, Denis Paperno, and Albert Gatt. 2025.
+\newblock \href {https://doi.org/10.18653/v1/2025.findings-acl.1248} {Burn
+  after reading: Do multimodal large language models truly capture order of
+  events in image sequences?}
+\newblock In \emph{Findings of the Association for Computational Linguistics:
+  ACL 2025}, pages 24316--24342, Vienna, Austria. Association for Computational
+  Linguistics.
+
+\bibitem[{{Sánchez Villegas} et~al.(2026){Sánchez Villegas}, Lewis-Lim,
+  Aletras, and Elliott}]{villegas2026reasoningdynamicslimitsmonitoring}
+Danae {Sánchez Villegas}, Samuel Lewis-Lim, Nikolaos Aletras, and Desmond
+  Elliott. 2026.
+\newblock \href {https://arxiv.org/abs/2604.14888} {Reasoning dynamics and the
+  limits of monitoring modality reliance in vision-language models}.
+\newblock \emph{Preprint}, arXiv:2604.14888.
+
+\bibitem[{Sánchez~Villegas et~al.(2026)Sánchez~Villegas, Ziegler, and
+  Elliott}]{11491967}
+Danae Sánchez~Villegas, Ingo Ziegler, and Desmond Elliott. 2026.
+\newblock \href {https://doi.org/10.1109/WACV61042.2026.00498} {Imagechain:
+  Advancing sequential image-to-text reasoning in multimodal large language
+  models}.
+\newblock In \emph{2026 IEEE/CVF Winter Conference on Applications of Computer
+  Vision (WACV)}, pages 5131--5141.
+
+\bibitem[{Van et~al.(2024)Van, Verma, and Wu}]{van2024large}
+Minh-Hao Van, Prateek Verma, and Xintao Wu. 2024.
+\newblock On large visual language models for medical imaging analysis: An
+  empirical study.
+\newblock In \emph{2024 IEEE/ACM conference on connected health: applications,
+  systems and engineering technologies (CHASE)}, pages 172--176. IEEE.
+
+\bibitem[{Wang et~al.(2025)Wang, Gao, Gu, Pu, Cui, Wei, Liu, Jing, Ye, Shao,
+  Wang, Chen, Zhang, Yang, Wang, Wei, Yin, Li, Cui, Chen, Ding, Tian, Wu, Xie,
+  Li, Yang, Duan, Wang, Hou, Hao, Zhang, Li, Zhao, Duan, Deng, Fu, He, Wang,
+  He, Shi, He, Xiong, Lv, Wu, Shao, Zhang, Deng, Qi, Ge, Guo, Zhang, Zhang,
+  Cao, Lin, Tang, Gao, Huang, Gu, Lyu, Tang, Wang, Lv, Ouyang, Wang, Dou, Zhu,
+  Lu, Lin, Dai, Su, Zhou, Chen, Qiao, Wang, and Luo}]{wang2025internvl3}
+Weiyun Wang, Zhangwei Gao, Lixin Gu, Hengjun Pu, Long Cui, Xingguang Wei,
+  Zhaoyang Liu, Linglin Jing, Shenglong Ye, Jie Shao, Zhaokai Wang, Zhe Chen,
+  Hongjie Zhang, Ganlin Yang, Haomin Wang, Qi~Wei, Jinhui Yin, Wenhao Li, Erfei
+  Cui, and 56 others. 2025.
+\newblock \href {https://arxiv.org/abs/2508.18265} {Intern{VL}3.5: Advancing
+  open-source multimodal models in versatility, reasoning, and efficiency}.
+\newblock \emph{Preprint}, arXiv:2508.18265.
+
+\bibitem[{Wang et~al.(2024)Wang, Zhou, Liu, Lu, Xu, He, Yoon, Lu, Liu,
+  Bertasius, Bansal, Yao, and Huang}]{wang2024mementos}
+Xiyao Wang, Yuhang Zhou, Xiaoyu Liu, Hongjin Lu, Yuancheng Xu, Feihong He,
+  Jaehong Yoon, Taixi Lu, Fuxiao Liu, Gedas Bertasius, Mohit Bansal, Huaxiu
+  Yao, and Furong Huang. 2024.
+\newblock \href {https://doi.org/10.18653/v1/2024.acl-long.25} {Mementos: A
+  comprehensive benchmark for multimodal large language model reasoning over
+  image sequences}.
+\newblock In \emph{Proceedings of the 62nd Annual Meeting of the Association
+  for Computational Linguistics (Volume 1: Long Papers)}, pages 416--442,
+  Bangkok, Thailand. Association for Computational Linguistics.
+
+\bibitem[{Xue et~al.(2026)Xue, Luo, and Grauman}]{xue2026seeing}
+Zihui~Sherry Xue, Romy Luo, and Kristen Grauman. 2026.
+\newblock Seeing the arrow of time in large multimodal models.
+\newblock \emph{Advances in Neural Information Processing Systems},
+  38:90925--90955.
+
+\bibitem[{Yi et~al.(2020)Yi, Gan, Li, Kohli, Wu, Torralba, and
+  Tenenbaum}]{yi2020clevrer}
+Kexin Yi, Chuang Gan, Yunzhu Li, Pushmeet Kohli, Jiajun Wu, Antonio Torralba,
+  and Joshua~B Tenenbaum. 2020.
+\newblock {CLEVRER}: Collision events for video representation and reasoning.
+\newblock In \emph{International Conference on Learning Representations}.
+
+\bibitem[{Zhang et~al.(2024{\natexlab{a}})Zhang, Yu, Dong, Li, Su, Chu, and
+  Yu}]{zhang2024mm}
+Duzhen Zhang, Yahan Yu, Jiahua Dong, Chenxing Li, Dan Su, Chenhui Chu, and Dong
+  Yu. 2024{\natexlab{a}}.
+\newblock \href {https://doi.org/10.18653/v1/2024.findings-acl.738}
+  {{MM}-{LLM}s: Recent advances in {M}ulti{M}odal {L}arge {L}anguage {M}odels}.
+\newblock In \emph{Findings of the Association for Computational Linguistics:
+  ACL 2024}, pages 12401--12430, Bangkok, Thailand. Association for
+  Computational Linguistics.
+
+\bibitem[{Zhang et~al.(2023)Zhang, Li, and Bing}]{zhang2023video}
+Hang Zhang, Xin Li, and Lidong Bing. 2023.
+\newblock \href {https://doi.org/10.18653/v1/2023.emnlp-demo.49}
+  {Video-{LL}a{MA}: An instruction-tuned audio-visual language model for video
+  understanding}.
+\newblock In \emph{Proceedings of the 2023 Conference on Empirical Methods in
+  Natural Language Processing: System Demonstrations}, pages 543--553,
+  Singapore. Association for Computational Linguistics.
+
+\bibitem[{Zhang et~al.(2024{\natexlab{b}})Zhang, Cai, and
+  Lee}]{zhang2024vinoground}
+Jianrui Zhang, Mu~Cai, and Yong~Jae Lee. 2024{\natexlab{b}}.
+\newblock Vinoground: Scrutinizing lmms over dense temporal reasoning with
+  short videos.
+\newblock \emph{arXiv preprint arXiv:2410.02763}.
+
+\bibitem[{Zhang et~al.(2018)Zhang, Isola, Efros, Shechtman, and
+  Wang}]{zhang2018unreasonable}
+Richard Zhang, Phillip Isola, Alexei~A Efros, Eli Shechtman, and Oliver Wang.
+  2018.
+\newblock The unreasonable effectiveness of deep features as a perceptual
+  metric.
+\newblock In \emph{Proceedings of the IEEE conference on computer vision and
+  pattern recognition}, pages 586--595.
+
+\bibitem[{Zhao et~al.(2024)Zhao, Huang, Hu, Wang, Mao, Zhang, Jiang, Wu, Ai,
+  Wang, Zhou, and Chen}]{zhao2024swiftascalablelightweightinfrastructure}
+Yuze Zhao, Jintao Huang, Jinghan Hu, Xingjun Wang, Yunlin Mao, Daoze Zhang,
+  Zeyinzi Jiang, Zhikai Wu, Baole Ai, Ang Wang, Wenmeng Zhou, and Yingda Chen.
+  2024.
+\newblock \href {https://arxiv.org/abs/2408.05517} {Swift:a scalable
+  lightweight infrastructure for fine-tuning}.
+\newblock \emph{Preprint}, arXiv:2408.05517.
+
+\bibitem[{Zhou et~al.(2024)Zhou, Liu, Yurtsever, Zagar, Zimmer, Cao, and
+  Knoll}]{zhou2024vision}
+Xingcheng Zhou, Mingyu Liu, Ekim Yurtsever, Bare~Luka Zagar, Walter Zimmer,
+  Hu~Cao, and Alois~C Knoll. 2024.
+\newblock Vision language models in autonomous driving: A survey and outlook.
+\newblock \emph{IEEE Transactions on Intelligent Vehicles}.
+
+\bibitem[{Zhu et~al.(2024)Zhu, Chen, Shen, Li, and Elhoseiny}]{zhu2024minigpt}
+Deyao Zhu, Jun Chen, Xiaoqian Shen, Xiang Li, and Mohamed Elhoseiny. 2024.
+\newblock \href {https://openreview.net/forum?id=1tZbq88f27} {Mini{GPT}-4:
+  Enhancing vision-language understanding with advanced large language models}.
+\newblock In \emph{The Twelfth International Conference on Learning
+  Representations}.
+
+\bibitem[{Zhu et~al.(2025)Zhu, Wang, Chen, Liu, Ye, Gu, Tian, Duan, Su, Shao,
+  Gao, Cui, Wang, Cao, Liu, Wei, Zhang, Wang, Xu, Li, Wang, Deng, Li, He,
+  Jiang, Luo, Wang, He, Shi, Zhang, Shao, He, Xiong, Qu, Sun, Jiao, Lv, Wu,
+  Zhang, Deng, Ge, Chen, Wang, Dou, Lu, Zhu, Lu, Lin, Qiao, Dai, and
+  Wang}]{zhu2025internvl3}
+Jinguo Zhu, Weiyun Wang, Zhe Chen, Zhaoyang Liu, Shenglong Ye, Lixin Gu, Hao
+  Tian, Yuchen Duan, Weijie Su, Jie Shao, Zhangwei Gao, Erfei Cui, Xuehui Wang,
+  Yue Cao, Yangzhou Liu, Xingguang Wei, Hongjie Zhang, Haomin Wang, Weiye Xu,
+  and 32 others. 2025.
+\newblock \href {https://arxiv.org/abs/2504.10479} {Intern{VL}3: Exploring
+  advanced training and test-time recipes for open-source multimodal models}.
+\newblock \emph{Preprint}, arXiv:2504.10479.
+
+\end{thebibliography}

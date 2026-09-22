@@ -16,6 +16,7 @@ import sys
 import matplotlib.pyplot as plt
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from chance import seq_chance
 from colors import CHANCE_COLOR, MODEL_PALETTE
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -179,10 +180,7 @@ def main(result_dirs: list[str]) -> None:
             )
         else:
             cxs = all_lens
-            if task == "corrupt_localize":
-                cys = [100.0 / l for l in cxs]
-            else:
-                cys = [100.0 / (l - 1) if l > 1 else 0.0 for l in cxs]
+            cys = [seq_chance(task, l) for l in cxs]
             ax.plot(
                 cxs,
                 cys,

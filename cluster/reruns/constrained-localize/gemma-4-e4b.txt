@@ -1,0 +1,26 @@
+# Localize rerun with per-scene constrained decoding (decoding.py) — runs that had invalid answers.
+# Estimated 3.77 h from past sacct elapsed times.
+# slurm-time: 06:30:00
+# slurm-gpus: 1
+config/experiments/corrupt-localize-clevrer-gemma-4-e4b.yaml
+config/experiments/corrupt-localize-craft-gemma-4-e4b.yaml
+config/experiments/corrupt-localize-craft-long-gemma-4-e4b.yaml
+config/experiments/corrupt-localize-drive-lm-gemma-4-e4b.yaml
+config/experiments/corrupt-localize-mtl-aqa-gemma-4-e4b.yaml
+config/experiments/human-subset/human-swap-localize-clevrer-gemma-4-e4b.yaml
+config/experiments/human-subset/human-swap-localize-craft-gemma-4-e4b.yaml
+config/experiments/human-subset/human-swap-localize-drive-lm-gemma-4-e4b.yaml
+config/experiments/human-subset/human-swap-localize-mtl-aqa-gemma-4-e4b.yaml
+config/experiments/no-scene-desc/corrupt-localize-clevrer-gemma-4-e4b.yaml
+config/experiments/no-scene-desc/corrupt-localize-craft-gemma-4-e4b.yaml
+config/experiments/no-scene-desc/corrupt-localize-drive-lm-gemma-4-e4b.yaml
+config/experiments/no-scene-desc/corrupt-localize-mtl-aqa-gemma-4-e4b.yaml
+config/experiments/no-scene-desc/swap-localize-clevrer-gemma-4-e4b.yaml
+config/experiments/no-scene-desc/swap-localize-craft-gemma-4-e4b.yaml
+config/experiments/no-scene-desc/swap-localize-drive-lm-gemma-4-e4b.yaml
+config/experiments/no-scene-desc/swap-localize-mtl-aqa-gemma-4-e4b.yaml
+config/experiments/swap-localize-clevrer-gemma-4-e4b.yaml
+config/experiments/swap-localize-craft-gemma-4-e4b.yaml
+config/experiments/swap-localize-craft-long-gemma-4-e4b.yaml
+config/experiments/swap-localize-drive-lm-gemma-4-e4b.yaml
+config/experiments/swap-localize-mtl-aqa-gemma-4-e4b.yaml

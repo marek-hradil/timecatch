@@ -15,6 +15,8 @@ import re
 import sys
 from pathlib import Path
 
+from chance import compute_chance
+
 # ---------------------------------------------------------------------------
 # Configuration  (mirrors print_main_table.py)
 # ---------------------------------------------------------------------------
@@ -121,7 +123,7 @@ def task_accuracy(path: Path, task: str) -> float | None:
 
 
 # ---------------------------------------------------------------------------
-# Human accuracy + chance from data
+# Human accuracy
 # ---------------------------------------------------------------------------
 
 def compute_human(root: Path) -> dict[CellKey, float | None]:
@@ -152,43 +154,6 @@ def compute_human(root: Path) -> dict[CellKey, float | None]:
                     total += 1
             human[(task, ds)] = 100.0 * correct / total if total else None
     return human
-
-
-def compute_chance(root: Path) -> dict[CellKey, float]:
-    """Compute per-dataset random-chance baselines from actual seq_len distributions."""
-    # Use the first available results dir to get seq_len distribution per dataset
-    ref_dir = next(
-        (d for d in sorted((root / "results").iterdir()) if d.is_dir()),
-        None,
-    )
-    chance: dict[CellKey, float] = {}
-    for task in TASKS:
-        for ds in DATASETS:
-            if task in ("corrupt_detect", "swap_detect"):
-                chance[(task, ds)] = 50.0
-                continue
-            # localize: need seq_len distribution
-            lengths: list[int] = []
-            if ref_dir is not None:
-                path = ref_dir / f"{task}_{ds}.csv"
-                if path.exists():
-                    with open(path, newline="") as f:
-                        for r in csv.DictReader(f):
-                            try:
-                                lengths.append(int(r["seq_len"]))
-                            except (KeyError, ValueError):
-                                pass
-            if not lengths:
-                chance[(task, ds)] = 0.0
-                continue
-            if task == "corrupt_localize":
-                # random guess 1 frame from n_frames
-                mean_p = sum(100.0 / n for n in lengths) / len(lengths)
-            else:
-                # swap_localize: random guess 1 pair from C(n,2)
-                mean_p = sum(200.0 / (n * (n - 1)) for n in lengths) / len(lengths)
-            chance[(task, ds)] = mean_p
-    return chance
 
 
 # ---------------------------------------------------------------------------
@@ -384,7 +349,7 @@ def main() -> None:
 
     rows   = [(MODEL_NAMES.get(m, m), data[m]) for m in models if m in data]
     human  = compute_human(root)
-    chance = compute_chance(root)
+    chance = compute_chance(root, TASKS, DATASETS)
 
     if args.plain:
         print_plain(rows, best, human, chance)

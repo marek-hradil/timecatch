@@ -18,23 +18,16 @@ import json
 
 from config import load
 from dataset import Dataset
+from decoding import swap_localize_pattern
 from inference import Model, Prompt, build_messages
 from results import Results
 
 
-def _swap_localize_pattern(n: int) -> str:
-    """Constrained-decoding pattern for 1-based adjacent swap pairs."""
-    return "|".join(f"{i},{i+1}" for i in range(1, n))
-
-
 def main(cfg: dict) -> None:
-    model = Model(
-        cfg["model"]["path"],
-        tensor_parallel_size=cfg["model"].get("tensor_parallel_size", 1),
-        video_mode=cfg["model"].get("video_mode", False),
-        max_model_len=cfg["model"].get("max_model_len"),
-        enforce_eager=cfg["model"].get("enforce_eager", False),
-    )
+    run(cfg, Model.from_config(cfg["model"]))
+
+
+def run(cfg: dict, model: Model) -> None:
     model_id = cfg["model"]["path"]
     video_mode = cfg["model"].get("video_mode", False)
 
@@ -76,8 +69,8 @@ def main(cfg: dict) -> None:
             for s in batch
         ]
         requests = [(build_messages(p, model_id, video_mode), p.images) for p in prompts]
-        pattern = _swap_localize_pattern(max(len(s.frames) for s in batch))
-        answers = model.ask_batch(requests, pattern=pattern)
+        patterns = [swap_localize_pattern(len(s.frames)) for s in batch]
+        answers = model.ask_batch(requests, pattern=patterns)
         for s, answer in zip(batch, answers):
             results.log(s.name, len(s.frames), s.position, answer)
 

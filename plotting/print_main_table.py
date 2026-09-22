@@ -14,6 +14,10 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).parent))
+
+from chance import compute_pooled_chance  # noqa: E402
+
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
@@ -23,9 +27,6 @@ TASKS    = ["corrupt_detect", "corrupt_localize", "swap_detect", "swap_localize"
 
 # Human performance (swap tasks only)
 HUMAN = {"swap_detect": 91.7, "swap_localize": 97.5}
-
-# Chance baselines (binary detect = 50%; localize depends on frame-count distribution)
-CHANCE = {"corrupt_detect": 50.0, "corrupt_localize": 17.3, "swap_detect": 50.0, "swap_localize": 7.9}
 
 # Pretty display names for known model keys (auto-generated fallback: key as-is)
 MODEL_NAMES: dict[str, str] = {
@@ -162,7 +163,7 @@ def fmt(v: float | None, bold: bool = False) -> str:
     return rf"\textbf{{{s}}}" if bold else s
 
 
-def print_plain(rows: list[tuple[str, dict]], best: dict[str, float]) -> None:
+def print_plain(rows: list[tuple[str, dict]], best: dict[str, float], chance: dict[str, float]) -> None:
     col_w = 18
     header = f"{'Model':<{col_w}}" + "".join(f"{t:>18}" for t in TASKS)
     print(header)
@@ -175,12 +176,12 @@ def print_plain(rows: list[tuple[str, dict]], best: dict[str, float]) -> None:
         print(f"{name:<{col_w}}{vals}")
     print("-" * len(header))
     human_vals = "".join(f"{HUMAN[t]:>18.1f}" if t in HUMAN else f"{'—':>18}" for t in TASKS)
-    chance_vals = "".join(f"{CHANCE[t]:>18.1f}" for t in TASKS)
+    chance_vals = "".join(f"{chance[t]:>18.1f}" for t in TASKS)
     print(f"{'Human†':<{col_w}}{human_vals}")
     print(f"{'Chance':<{col_w}}{chance_vals}")
 
 
-def print_latex(rows: list[tuple[str, dict]], best: dict[str, float]) -> None:
+def print_latex(rows: list[tuple[str, dict]], best: dict[str, float], chance: dict[str, float]) -> None:
     task_labels = {
         "corrupt_detect":   r"corrupt\_detect",
         "corrupt_localize": r"corrupt\_localize",
@@ -203,7 +204,7 @@ def print_latex(rows: list[tuple[str, dict]], best: dict[str, float]) -> None:
     print(r"    \midrule")
     human_cells = [f"{HUMAN[t]:.1f}" if t in HUMAN else "-" for t in TASKS]
     print(r"    Human$^\dagger$" + " & " + " & ".join(f"{c:>20}" for c in human_cells) + r" \\")
-    chance_cells = [f"{CHANCE[t]:.1f}" for t in TASKS]
+    chance_cells = [f"{chance[t]:.1f}" for t in TASKS]
     print(r"    Chance" + " & " + " & ".join(f"{c:>20}" for c in chance_cells) + r" \\")
     print(r"    \bottomrule")
     print(r"    \end{tabular}")
@@ -249,14 +250,15 @@ def main() -> None:
             best[task] = max(vals)
 
     rows = [(MODEL_NAMES.get(m, m), data[m]) for m in models if m in data]
+    chance = compute_pooled_chance(root, TASKS, DATASETS)
 
     if args.plain:
-        print_plain(rows, best)
+        print_plain(rows, best, chance)
     else:
         print("\n=== Plain text ===\n")
-        print_plain(rows, best)
+        print_plain(rows, best, chance)
         print("\n=== LaTeX ===\n")
-        print_latex(rows, best)
+        print_latex(rows, best, chance)
 
 
 if __name__ == "__main__":

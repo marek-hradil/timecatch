@@ -30,15 +30,21 @@ This is not the same as correcting for multiple comparisons (which shrinks
 significance) -- it is a different, larger, single test, decided in advance
 rather than chosen after seeing which cells failed.
 
+The test itself is statsmodels.stats.contingency_tables.mcnemar(exact=True) --
+no reason to hand-roll the exact binomial tail sum when a maintained stats
+library already implements this test by name.
+
 Usage:
   python plotting/mcnemar.py
 """
 
 import csv
 import json
-import math
 import sys
 from pathlib import Path
+
+from statsmodels.stats.contingency_tables import mcnemar as _sm_mcnemar
+from statsmodels.stats.multitest import multipletests
 
 sys.path.insert(0, str(Path(__file__).parent))
 
@@ -55,14 +61,14 @@ from print_main_table_detailed import (  # noqa: E402
 TASKS = ["swap_detect", "swap_localize"]
 
 
-def mcnemar_exact(b: int, c: int) -> float:
-    """Two-sided exact McNemar p-value: 2 * P(X <= min(b,c)) under Binomial(b+c, 0.5)."""
-    n = b + c
-    if n == 0:
-        return 1.0
-    k = min(b, c)
-    tail = sum(math.comb(n, i) for i in range(k + 1)) / (2 ** n)
-    return min(1.0, 2 * tail)
+def mcnemar_exact(a: int, b: int, c: int, d: int) -> float:
+    """Two-sided exact McNemar p-value for the 2x2 contingency table.
+
+    Only b and c (the discordant cells) determine the result -- a and d are
+    passed through anyway rather than faked, since the real table is already
+    on hand from contingency().
+    """
+    return _sm_mcnemar([[a, b], [c, d]], exact=True).pvalue
 
 
 def contingency(x: list[bool], y: list[bool]) -> tuple[int, int, int, int]:
@@ -152,8 +158,8 @@ def main() -> None:
                 if len(mv) != len(hv):
                     print(f"  !! length mismatch {task} {ds} {m}")
                     continue
-                _, b, c, _ = contingency(hv, mv)
-                p = mcnemar_exact(b, c)
+                a, b, c, d = contingency(hv, mv)
+                p = mcnemar_exact(a, b, c, d)
                 ha, ma = 100 * sum(hv) / len(hv), 100 * sum(mv) / len(mv)
                 print(f"{TASK_LABELS[task]:<18}{DS_ABBREV[ds]:<4}{MODEL_NAMES[m]:<16}"
                       f"{ha:>7.1f}{ma:>7.1f}{ha - ma:>+7.1f}{b:>5}{c:>5}"
@@ -163,11 +169,10 @@ def main() -> None:
           "(uncorrected, no multiple-comparison adjustment)")
 
     print("\n\nPooled across all 4 datasets, per model (same exact McNemar test,\n"
-          "applied to the concatenated outcome vector instead of one dataset)\n")
-    hdr2 = f"{'task':<18}{'model':<16}{'n':>5}{'human':>7}{'model':>7}{'gap':>7}" \
-           f"{'b':>5}{'c':>5}{'p':>10}   sig"
-    print(hdr2)
-    print("-" * len(hdr2))
+          "applied to the concatenated outcome vector instead of one dataset).\n"
+          "p is Bonferroni-corrected across all (task, model) pooled tests.\n")
+
+    rows = []
     for task in TASKS:
         for m in models:
             hv_all, mv_all = [], []
@@ -183,13 +188,27 @@ def main() -> None:
                 mv_all += mv
             if not hv_all:
                 continue
-            _, b, c, _ = contingency(hv_all, mv_all)
-            p = mcnemar_exact(b, c)
+            a, b, c, d = contingency(hv_all, mv_all)
+            p = mcnemar_exact(a, b, c, d)
             ha, ma = 100 * sum(hv_all) / len(hv_all), 100 * sum(mv_all) / len(mv_all)
-            print(f"{TASK_LABELS[task]:<18}{MODEL_NAMES[m]:<16}{len(hv_all):>5}"
-                  f"{ha:>7.1f}{ma:>7.1f}{ha - ma:>+7.1f}{b:>5}{c:>5}"
-                  f"{p:>10.2e}   {stars(p)}")
-        print()
+            rows.append((task, m, len(hv_all), ha, ma, b, c, p))
+
+    raw_p = [r[-1] for r in rows]
+    p_corrected = multipletests(raw_p, method="bonferroni")[1] if raw_p else []
+
+    hdr2 = f"{'task':<18}{'model':<16}{'n':>5}{'human':>7}{'model':>7}{'gap':>7}" \
+           f"{'b':>5}{'c':>5}{'p (bonf)':>10}   sig"
+    print(hdr2)
+    print("-" * len(hdr2))
+    prev_task = None
+    for (task, m, n, ha, ma, b, c, _), p in zip(rows, p_corrected):
+        if prev_task is not None and task != prev_task:
+            print()
+        prev_task = task
+        print(f"{TASK_LABELS[task]:<18}{MODEL_NAMES[m]:<16}{n:>5}"
+              f"{ha:>7.1f}{ma:>7.1f}{ha - ma:>+7.1f}{b:>5}{c:>5}"
+              f"{p:>10.2e}   {stars(p)}")
+    print()
 
 
 if __name__ == "__main__":

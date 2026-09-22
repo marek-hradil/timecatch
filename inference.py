@@ -160,6 +160,20 @@ class Model:
         )
         self.processor = self._load_processor(model_id)
 
+    @classmethod
+    def from_config(cls, model_cfg: dict) -> "Model":
+        """Build from a config/models/<name>.yaml dict (as returned by config.load)."""
+        return cls(
+            model_cfg["path"],
+            tensor_parallel_size=model_cfg.get("tensor_parallel_size", 1),
+            video_mode=model_cfg.get("video_mode", False),
+            max_model_len=model_cfg.get("max_model_len"),
+            thinking=model_cfg.get("thinking", False),
+            enforce_eager=model_cfg.get("enforce_eager", False),
+            lora_path=model_cfg.get("lora_path"),
+            lora_rank=model_cfg.get("lora_rank", 16),
+        )
+
     # -- construction helpers --------------------------------------------------
 
     @staticmethod
@@ -224,11 +238,16 @@ class Model:
     def ask_batch(
         self,
         requests: list[tuple[list[dict], list[PILImage.Image]]],
-        pattern: str | None = None,
+        pattern: str | list[str] | None = None,
         lora_path: str | None = None,
     ) -> list[str]:
+        # pattern: one regex for every request, or a list with one per request
+        # (build them with the helpers in decoding.py).
+        patterns = pattern if isinstance(pattern, list) else [pattern] * len(requests)
+        if len(patterns) != len(requests):
+            raise ValueError(f"got {len(patterns)} patterns for {len(requests)} requests")
         lora_request = self._resolve_lora(lora_path)
-        sampling_params = self._sampling_params(pattern)
+        sampling_params = [self._sampling_params(p) for p in patterns]
         inputs = []
         for messages, images in requests:
             if self._video_mode:
@@ -252,7 +271,7 @@ class Model:
         self._next_lora_id += 1
         return request
 
-    def _sampling_params(self, pattern: str | None) -> SamplingParams | None:
+    def _sampling_params(self, pattern: str | None) -> SamplingParams:
         # Thinking models generate freely — constrained sampling blocks reasoning.
         # Use a high max_tokens budget so the model can finish its chain-of-thought.
         if self._thinking:
@@ -261,4 +280,4 @@ class Model:
             return SamplingParams(
                 structured_outputs=StructuredOutputsParams(regex=pattern)
             )
-        return None
+        return self.llm.get_default_sampling_params()

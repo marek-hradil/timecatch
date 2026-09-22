@@ -24,6 +24,7 @@ from pathlib import Path
 from PIL import Image as PILImage
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
+from decoding import DETECT_PATTERN
 from inference import Model, Prompt, build_messages
 
 MODEL_ID = "Qwen/Qwen3-VL-2B-Instruct"
@@ -63,7 +64,7 @@ def main():
             prompt = Prompt(frames, SYSTEM_PROMPT, r["question"])
             requests.append((build_messages(prompt, MODEL_ID), prompt.images))
 
-        answers = model.ask_batch(requests, pattern=r"yes|no")
+        answers = model.ask_batch(requests, pattern=DETECT_PATTERN)
         for r, answer in zip(batch, answers):
             expected = r["answer"].strip().lower()
             answer = answer.strip().lower()

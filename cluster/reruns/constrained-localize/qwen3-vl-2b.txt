@@ -1,0 +1,9 @@
+# Localize rerun with per-scene constrained decoding (decoding.py) — runs that had invalid answers.
+# Estimated 0.93 h from past sacct elapsed times.
+# slurm-time: 02:00:00
+# slurm-gpus: 1
+config/experiments/corrupt-localize-clevrer-qwen3-vl-2b.yaml
+config/experiments/corrupt-localize-drive-lm-qwen3-vl-2b.yaml
+config/experiments/swap-localize-clevrer-qwen3-vl-2b.yaml
+config/experiments/swap-localize-craft-qwen3-vl-2b.yaml
+config/experiments/swap-localize-drive-lm-qwen3-vl-2b.yaml

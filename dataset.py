@@ -32,6 +32,20 @@ class PositionScenario:
     scene_description: str | None = None
 
 
+@dataclass
+class PairedScenario:
+    """Both variants of one scene — unmodified and with one adjacent pair
+    swapped — sharing everything else, for probes that compare a model's
+    internal state on matched yes/no inputs of the same underlying scene.
+    """
+
+    name: str
+    no_frames: list[PILImage.Image]
+    yes_frames: list[PILImage.Image]
+    swap_pos: tuple[int, int]
+    scene_description: str | None = None
+
+
 # Internal index entry: (name, frame_paths, scene_description)
 _Entry = tuple[str, list[str], str | None]
 
@@ -158,6 +172,23 @@ class Dataset:
             return PositionScenario(name=name, frames=frames, position=(gt[0], gt[1]), scene_description=desc)
 
 
+def swap_pair(
+    frames: list[PILImage.Image], paths: list[str] | None, i: int
+) -> tuple[list[PILImage.Image], list[str] | None, tuple[int, int]]:
+    """Swap frames[i] and frames[i+1] (and the matching paths, if given).
+
+    Public so callers that need an explicit or exhaustive swap position
+    (e.g. an interpretability script comparing every adjacent-swap variant
+    of a scene) don't have to reimplement this alongside SwapDataset.
+    """
+    frames = list(frames)
+    paths = list(paths) if paths is not None else None
+    frames[i], frames[i + 1] = frames[i + 1], frames[i]
+    if paths is not None:
+        paths[i], paths[i + 1] = paths[i + 1], paths[i]
+    return frames, paths, (i, i + 1)
+
+
 class SwapDataset:
     def __init__(self, dataset: Dataset):
         self._dataset = dataset
@@ -166,13 +197,7 @@ class SwapDataset:
     def _swap(
         self, frames: list[PILImage.Image], paths: list[str] | None, rng: random.Random
     ) -> tuple[list[PILImage.Image], list[str] | None, tuple[int, int]]:
-        frames = list(frames)
-        paths = list(paths) if paths is not None else None
-        i = rng.randrange(len(frames) - 1)
-        frames[i], frames[i + 1] = frames[i + 1], frames[i]
-        if paths is not None:
-            paths[i], paths[i + 1] = paths[i + 1], paths[i]
-        return frames, paths, (i, i + 1)
+        return swap_pair(frames, paths, rng.randrange(len(frames) - 1))
 
     def sample_binary(self, n: int | None = None) -> list[BinaryScenario]:
         rng = random.Random(self._seed)
@@ -192,6 +217,23 @@ class SwapDataset:
         for s in self._dataset.sample(n):
             frames, _, position = self._swap(s.frames, s.paths, rng)
             result.append(PositionScenario(name=s.name, frames=frames, position=position, scene_description=s.scene_description))
+        return result
+
+    def sample_paired(self, n: int | None = None) -> list[PairedScenario]:
+        """One (no-swap, swap) pair per sampled scene, sharing identical
+        frames otherwise except for one randomly swapped adjacent pair.
+        """
+        rng = random.Random(self._seed)
+        result = []
+        for s in self._dataset.sample(n):
+            yes_frames, _, swap_pos = swap_pair(s.frames, s.paths, rng.randrange(len(s.frames) - 1))
+            result.append(PairedScenario(
+                name=s.name,
+                no_frames=list(s.frames),
+                yes_frames=yes_frames,
+                swap_pos=swap_pos,
+                scene_description=s.scene_description,
+            ))
         return result
 
 

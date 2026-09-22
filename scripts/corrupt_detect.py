@@ -5,6 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import argparse
 from config import load
 from dataset import Dataset, CorruptDataset
+from decoding import DETECT_PATTERN
 from inference import Model, Prompt, build_messages
 from results import Results
 
@@ -24,7 +25,7 @@ def main(cfg: dict) -> None:
         batch = scenarios[i:i + batch_size]
         prompts = [Prompt(s.frames, cfg["system_prompt"], s.scene_description if include_scene_desc else None) for s in batch]
         requests = [(build_messages(p, model_id, video_mode), p.images) for p in prompts]
-        answers = model.ask_batch(requests, pattern=r"yes|no")
+        answers = model.ask_batch(requests, pattern=DETECT_PATTERN)
         for s, answer in zip(batch, answers):
             results.log(s.name, len(s.frames), s.anomaly, answer)
 

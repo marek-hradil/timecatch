@@ -18,6 +18,7 @@ import json
 
 from config import load
 from dataset import Dataset
+from decoding import DETECT_PATTERN
 from inference import Model, Prompt, build_messages
 from results import Results
 
@@ -72,7 +73,7 @@ def main(cfg: dict) -> None:
             for s in batch
         ]
         requests = [(build_messages(p, model_id, video_mode), p.images) for p in prompts]
-        answers = model.ask_batch(requests, pattern=r"yes|no")
+        answers = model.ask_batch(requests, pattern=DETECT_PATTERN)
         for s, answer in zip(batch, answers):
             results.log(s.name, len(s.frames), s.anomaly, answer)
 

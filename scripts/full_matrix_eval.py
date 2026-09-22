@@ -23,6 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from dataset import Dataset, SwapDataset
+from decoding import DETECT_PATTERN, swap_localize_pattern
 from inference import Model, Prompt, build_messages
 
 MODEL_ID = "Qwen/Qwen3-VL-2B-Instruct"
@@ -66,7 +67,7 @@ def evaluate_detect(model: Model, scenarios) -> tuple[float, float, int]:
         batch = scenarios[i:i + BATCH_SIZE]
         prompts = [Prompt(s.frames, SWAP_PROMPT, s.scene_description) for s in batch]
         requests = [(build_messages(p, MODEL_ID), p.images) for p in prompts]
-        answers = model.ask_batch(requests, pattern=r"yes|no")
+        answers = model.ask_batch(requests, pattern=DETECT_PATTERN)
         for s, answer in zip(batch, answers):
             expected = "yes" if s.anomaly else "no"
             answer = answer.strip().lower()
@@ -84,7 +85,7 @@ def evaluate_localize(model: Model, scenarios) -> tuple[float, int]:
         batch = scenarios[i:i + BATCH_SIZE]
         prompts = [Prompt(s.frames, LOCALIZE_PROMPT, s.scene_description) for s in batch]
         requests = [(build_messages(p, MODEL_ID), p.images) for p in prompts]
-        answers = model.ask_batch(requests, pattern=r"\d+,\d+")
+        answers = model.ask_batch(requests, pattern=[swap_localize_pattern(len(s.frames)) for s in batch])
         for s, answer in zip(batch, answers):
             i0, j0 = s.position
             expected = f"{i0 + 1},{j0 + 1}"
