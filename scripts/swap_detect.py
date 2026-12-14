@@ -47,7 +47,7 @@ def few_shot_examples(base: Dataset, scenarios, include_scene_desc: bool, seed: 
 
 
 def main(cfg: dict) -> None:
-    model = Model(cfg["model"]["path"], max_images=cfg.get("max_images", 16), tensor_parallel_size=cfg["model"].get("tensor_parallel_size", 1), video_mode=cfg["model"].get("video_mode", False), max_model_len=cfg.get("max_model_len", cfg["model"].get("max_model_len")), thinking=cfg["model"].get("thinking", False), enforce_eager=cfg["model"].get("enforce_eager", False), lora_path=cfg["model"].get("lora_path"), lora_rank=cfg["model"].get("lora_rank", 16), duplicate_frames=cfg["model"].get("duplicate_frames", False), thinking_budget=cfg.get("thinking_budget", cfg["model"].get("thinking_budget")))
+    model = Model(cfg["model"]["path"], max_images=cfg.get("max_images", 16), tensor_parallel_size=cfg["model"].get("tensor_parallel_size", 1), video_mode=cfg["model"].get("video_mode", False), max_model_len=cfg.get("max_model_len", cfg["model"].get("max_model_len")), thinking=cfg["model"].get("thinking", False), enforce_eager=cfg["model"].get("enforce_eager", False), lora_path=cfg["model"].get("lora_path"), lora_rank=cfg["model"].get("lora_rank", 16), duplicate_frames=cfg["model"].get("duplicate_frames", False), thinking_budget=cfg.get("thinking_budget", cfg["model"].get("thinking_budget")), thinking_style=cfg["model"].get("thinking_style"), mm_processor_kwargs=cfg.get("mm_processor_kwargs", cfg["model"].get("mm_processor_kwargs")))
     model_id = cfg["model"]["path"]
     video_mode = cfg["model"].get("video_mode", False)
     base = Dataset(cfg["dataset"]["path"], cfg["dataset"]["seq_len_min"], cfg["dataset"]["seq_len_max"], seed=cfg["seed"], manifest=cfg["dataset"].get("manifest"))
@@ -64,7 +64,7 @@ def main(cfg: dict) -> None:
     for i in range(0, len(scenarios), batch_size):
         batch = scenarios[i:i + batch_size]
         prompts = [Prompt(s.frames, cfg["system_prompt"], s.scene_description if include_scene_desc else None, examples=examples[i + j]() if examples else []) for j, s in enumerate(batch)]
-        requests = [(build_messages(p, model_id, video_mode), p.all_images) for p in prompts]
+        requests = [(build_messages(p, model_id, video_mode, model.thinking_style), p.all_images) for p in prompts]
         answers = model.ask_batch(requests, pattern=DETECT_PATTERN)
         for s, answer in zip(batch, answers):
             results.log(s.name, len(s.frames), s.anomaly, answer)

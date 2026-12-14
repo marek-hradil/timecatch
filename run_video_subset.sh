@@ -1,8 +1,8 @@
 #!/bin/bash
 # Run the video-mode evaluation (swap detect + localize) sequentially on a
-# single-GPU machine, e.g. a RunPod pod. CFG_DIR picks the config set:
-#   video-subset (default): first 500 scenarios per dataset, 5 models
-#   video-full:             whole datasets, qwen3-vl-8b-video-dup only
+# single-GPU machine, e.g. a RunPod pod or one cluster allocation. CFG_DIR picks
+# the config set: video-subset (default, first 500 scenarios per dataset) or
+# video-full (whole datasets). Both cover all 5 paper models.
 # The cluster equivalent is cluster/run_matrix_video_subset.sh <model>.
 #
 # Usage:
@@ -19,9 +19,10 @@ TASKS=(swap-detect swap-localize)
 DATASETS=(clevrer craft drive-lm mtl-aqa)
 SET="${CFG_DIR:-video-subset}"
 OUT=outputs-$SET          # must match out_dir in the configs
+DEST=results/$SET
 LOGS=logs-$SET
 # Smoke: MTL-AQA only (both tasks), so each model loads twice instead of 8 times.
-[ "${SMOKE:-0}" = 1 ] && { OUT=$OUT-smoke; DATASETS=(mtl-aqa); }
+[ "${SMOKE:-0}" = 1 ] && { OUT=$OUT-smoke; DEST=$DEST-smoke; DATASETS=(mtl-aqa); }
 
 export VLLM_ENABLE_V1_MULTIPROCESSING=0   # avoids InternVL3.5 init deadlock (see cluster/run.sbatch)
 mkdir -p "$LOGS"
@@ -41,19 +42,7 @@ for model in "${MODELS[@]}"; do
         || echo "  FAILED (see $LOGS/${task}-${ds}-${model}.log)"
     done
   done
-
-  dest="results/$SET/${model}"
-  [ "${SMOKE:-0}" = 1 ] && dest="results/$SET-smoke/${model}"
-  mkdir -p "$dest"
-  for task in swap_detect swap_localize; do
-    for ds in "${DATASETS[@]}"; do
-      latest=$(ls -td "$OUT/${task}_${ds}_${model}_"* 2>/dev/null | head -1)
-      if [ -n "$latest" ] && [ -f "$latest/results.csv" ]; then
-        cp "$latest/results.csv" "$dest/${task}_${ds}.csv"
-        echo "  $dest/${task}_${ds}.csv ($(($(wc -l < "$latest/results.csv") - 1)) rows)"
-      else
-        echo "  ${task}_${ds} MISSING for $model"
-      fi
-    done
-  done
 done
+
+python scripts/collect_outputs.py "$SET" --src "$OUT" --dest "$DEST"
+echo ALL_DONE

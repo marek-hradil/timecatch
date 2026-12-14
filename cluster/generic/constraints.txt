@@ -1,0 +1,4 @@
+# pip constraints for cluster/generic/setup.sh, on top of cluster/requirements.txt.
+# Gemma-4 with vLLM 0.19.1 fails on transformers >= 5.14 (AmbiguousGlobalPerLayerAttributeError
+# on head_dim, see config/models/gemma-4-e4b-video.yaml); the RunPod runs used 5.13.1 for Gemma.
+transformers<5.14

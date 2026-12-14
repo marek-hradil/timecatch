@@ -1,0 +1,8 @@
+name: gemma-4-e4b-thinking
+path: google/gemma-4-E4B-it
+tensor_parallel_size: 1
+# Native thinking mode: enable_thinking=True in the chat template (adds <|think|> to the
+# system turn); reasoning comes back as <|channel>thought ... <channel|>. See
+# Model.THINKING_STYLES in inference.py. Same checkpoint as gemma-4-e4b.
+thinking: true
+thinking_style: gemma

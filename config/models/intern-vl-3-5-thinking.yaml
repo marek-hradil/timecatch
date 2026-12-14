@@ -1,0 +1,9 @@
+name: intern-vl-3-5-thinking
+path: OpenGVLab/InternVL3_5-8B
+tensor_parallel_size: 1
+enforce_eager: true
+# Native thinking mode: the model card's R1 system prompt (INTERNVL_R1_SYSTEM_PROMPT in
+# inference.py) replaces the system prompt; the task instruction moves to the end of the
+# user turn. Reasoning comes back as <think> ... </think>. Same checkpoint as intern-vl-3-5.
+thinking: true
+thinking_style: internvl_r1

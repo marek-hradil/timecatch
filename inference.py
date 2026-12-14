@@ -11,6 +11,19 @@ from vllm.lora.request import LoRARequest
 from vllm.sampling_params import StructuredOutputsParams
 
 
+# InternVL3.5's thinking mode is switched on by this system prompt (model card,
+# "Thinking Mode"; text copied verbatim from the OpenGVLab/InternVL3_5-8B README).
+INTERNVL_R1_SYSTEM_PROMPT = """
+You are an AI assistant that rigorously follows this response protocol:
+
+1. First, conduct a detailed analysis of the question. Consider different angles, potential solutions, and reason through the problem step-by-step. Enclose this entire thinking process within <think> and </think> tags.
+
+2. After the thinking section, provide a clear, concise, and direct answer to the user's question. Separate the answer from the think section with a newline.
+
+Ensure that the thinking process is thorough but remains focused on the query. The final answer should be standalone and not reference the thinking section.
+""".strip()
+
+
 @dataclass
 class Prompt:
     """One chat request: an image sequence, a system prompt, and optional
@@ -39,14 +52,29 @@ class Prompt:
             turns.append({"role": "assistant", "content": answer})
         return turns
 
-    def intern_messages(self, video: bool = False) -> list[dict]:
-        assert not self.examples, "few-shot examples are image mode only"
-        # InternVL expects a plain string with <image>\n per image, or a single
-        # <video>\n in video mode (vLLM expands it to "Frame1: <img>...</img>...").
+    def intern_messages(self, video: bool = False, system_override: str | None = None) -> list[dict]:
+        """InternVL expects a plain string with <image>\n per image, or a single
+        <video>\n in video mode (vLLM expands it to "Frame1: <img>...</img>...").
+
+        Few-shot examples (image mode) become earlier user/assistant turns, each
+        user turn holding its own <image>\n placeholders, in all_images order.
+
+        system_override replaces the system prompt (InternVL3.5 thinking mode needs
+        INTERNVL_R1_SYSTEM_PROMPT there); the task instruction then moves to the
+        end of the query's user turn, after the images and the scene description.
+        """
+        assert not (video and self.examples), "few-shot examples are image mode only"
         placeholders = "<video>\n" if video else "<image>\n" * len(self.images)
         text = placeholders + (self.user_text or "")
+        if system_override is not None:
+            text = text + ("\n\n" if self.user_text else "") + self.system_prompt
+        turns = []
+        for frames, user_text, answer in self.examples:
+            turns.append({"role": "user", "content": "<image>\n" * len(frames) + (user_text or "")})
+            turns.append({"role": "assistant", "content": answer})
         return [
-            {"role": "system", "content": self.system_prompt},
+            {"role": "system", "content": system_override if system_override is not None else self.system_prompt},
+            *turns,
             {"role": "user", "content": text},
         ]
 
@@ -73,7 +101,7 @@ class Prompt:
 
 
 def build_messages(
-    prompt: Prompt, model_id: str, video_mode: bool = False
+    prompt: Prompt, model_id: str, video_mode: bool = False, thinking_style: str | None = None
 ) -> list[dict]:
     """Pick the message format for `model_id`/`video_mode` and build it.
 
@@ -82,7 +110,8 @@ def build_messages(
     into every calling script, without Model needing to own it either.
     """
     if "intern" in model_id.lower():
-        return prompt.intern_messages(video=video_mode)
+        override = INTERNVL_R1_SYSTEM_PROMPT if thinking_style == "internvl_r1" else None
+        return prompt.intern_messages(video=video_mode, system_override=override)
     if video_mode:
         return prompt.video_messages()
     return prompt.image_messages()
@@ -183,10 +212,11 @@ def _encode_video(
 
 
 def _encode_default(
-    processor, messages: list[dict], images: list[PILImage.Image]
+    processor, messages: list[dict], images: list[PILImage.Image],
+    chat_template_kwargs: dict | None = None,
 ) -> dict:
     text = processor.apply_chat_template(
-        messages, tokenize=False, add_generation_prompt=True
+        messages, tokenize=False, add_generation_prompt=True, **(chat_template_kwargs or {})
     )
     return {"prompt": text, "multi_modal_data": {"image": images}}
 
@@ -211,9 +241,23 @@ class Model:
         multi_lora: bool = False,
         duplicate_frames: bool = False,
         thinking_budget: int | None = None,
+        thinking_style: str | None = None,
+        mm_processor_kwargs: dict | None = None,
     ):
         # Thinking models must generate freely — constrained sampling blocks <think>.
         self._thinking = thinking
+        # How thinking is switched on and delimited (see THINKING_STYLES):
+        #   qwen3        separate *-Thinking checkpoint, <think>...</think> (default)
+        #   gemma        enable_thinking=True in the chat template, <|channel>thought...<channel|>
+        #   internvl_r1  INTERNVL_R1_SYSTEM_PROMPT (set via build_messages), <think>...</think>
+        if thinking_style is None and thinking:
+            thinking_style = "qwen3"
+        if thinking_style is not None and thinking_style not in self.THINKING_STYLES:
+            raise ValueError(f"unknown thinking_style {thinking_style!r}")
+        if thinking_style is not None and not thinking:
+            raise ValueError("thinking_style requires thinking=True")
+        self.thinking_style = thinking_style
+        self._chat_template_kwargs = {"enable_thinking": True} if thinking_style == "gemma" else {}
         # With a budget, thinking runs in two passes (see _ask_batch_budgeted):
         # reasoning capped at `thinking_budget` tokens, then a constrained answer.
         if thinking_budget is not None and not thinking:
@@ -239,6 +283,9 @@ class Model:
             # Some models (InternVL) ship custom code in their HF repo
             # and refuse to load without this flag.
             trust_remote_code=True,
+            # e.g. InternVL {"max_dynamic_patch": 3}: fewer tiles per image, so the
+            # 24 images of a 2-shot prompt fit the context.
+            **({"mm_processor_kwargs": mm_processor_kwargs} if mm_processor_kwargs else {}),
             **self._llm_kwargs(
                 video_mode,
                 max_model_len,
@@ -264,6 +311,8 @@ class Model:
             lora_rank=model_cfg.get("lora_rank", 16),
             duplicate_frames=model_cfg.get("duplicate_frames", False),
             thinking_budget=model_cfg.get("thinking_budget"),
+            thinking_style=model_cfg.get("thinking_style"),
+            mm_processor_kwargs=model_cfg.get("mm_processor_kwargs"),
         )
 
     # -- construction helpers --------------------------------------------------
@@ -357,7 +406,7 @@ class Model:
                     )
                 )
             else:
-                inputs.append(_encode_default(self.processor, messages, images))
+                inputs.append(_encode_default(self.processor, messages, images, self._chat_template_kwargs))
         if self._thinking and self._thinking_budget is not None:
             return self._ask_batch_budgeted(inputs, patterns, lora_request)
         outputs = self.llm.generate(
@@ -365,6 +414,16 @@ class Model:
         )
         postprocess = _extract_yesno if self._thinking else _strip_think
         return [postprocess(out.outputs[0].text) for out in outputs]
+
+    # open: what the model writes to start reasoning (None: the chat template
+    # already opened it, as Qwen3-Thinking's does); close/suffix: how reasoning
+    # ends and what is appended before the constrained answer; special: whether
+    # the delimiters are special tokens (dropped from vLLM text by default).
+    THINKING_STYLES = {
+        "qwen3": {"open": None, "marker": None, "close": "</think>", "suffix": "</think>\n\n", "special": False},
+        "internvl_r1": {"open": "<think>", "marker": "<think>", "close": "</think>", "suffix": "</think>\n\n", "special": False},
+        "gemma": {"open": "<|channel>thought\n", "marker": "<|channel>", "close": "<channel|>", "suffix": "<channel|>", "special": True},
+    }
 
     # Qwen's suggested wording for cutting a thinking model's reasoning short.
     _EARLY_EXIT = (
@@ -386,9 +445,20 @@ class Model:
         answer under the same constraint as non-thinking runs, so every request
         gets a well-formed answer and none is read out of truncated reasoning.
         """
-        think_params = SamplingParams(
-            max_tokens=self._thinking_budget, stop=["</think>"]
-        )
+        style = self.THINKING_STYLES[self.thinking_style]
+        if style["special"]:
+            # Gemma's channel delimiters are special tokens: vLLM drops them from
+            # the text by default, so stop on the token id and keep them in the text.
+            tok = getattr(self.processor, "tokenizer", self.processor)
+            think_params = SamplingParams(
+                max_tokens=self._thinking_budget,
+                stop_token_ids=[tok.convert_tokens_to_ids(style["close"])],
+                skip_special_tokens=False,
+            )
+        else:
+            think_params = SamplingParams(
+                max_tokens=self._thinking_budget, stop=[style["close"]]
+            )
         first = self.llm.generate(
             inputs, sampling_params=think_params, lora_request=lora_request
         )
@@ -397,8 +467,13 @@ class Model:
             o = out.outputs[0]
             hit_budget = o.finish_reason == "length"
             stats.append((len(o.token_ids), hit_budget))
-            suffix = (self._EARLY_EXIT if hit_budget else "") + "</think>\n\n"
-            second_inputs.append({**inp, "prompt": inp["prompt"] + o.text + suffix})
+            text = o.text.removesuffix(style["close"])
+            if style["marker"] is not None and style["marker"] not in text:
+                # The model answered without opening a thinking block: drop that
+                # free-form answer and ask again after an empty block.
+                text = style["open"]
+            suffix = (self._EARLY_EXIT if hit_budget else "") + style["suffix"]
+            second_inputs.append({**inp, "prompt": inp["prompt"] + text + suffix})
         self.last_thinking_stats = stats
         answer_params = [
             SamplingParams(

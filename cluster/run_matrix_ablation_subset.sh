@@ -65,23 +65,10 @@ done
 
 echo ""
 echo "=== collecting results into $RESULTS_DIR ==="
-# Output dirs: swap_detect_<ds>_<model>_<suffix>_<timestamp>; CSV keeps <ds>_<model>_<suffix>.
+# Flat layout: swap_detect_<ds>_<model>_<suffix>.csv (see scripts/collect_outputs.py).
 mkdir -p "$RESULTS_DIR"
-for ds in clevrer craft drive-lm mtl-aqa; do
-  for tag in qwen3-vl-8b_prompt-a qwen3-vl-8b_prompt-b qwen3-vl-8b_prompt-c qwen3-vl-8b_prompt-d \
-             qwen3-vl-8b_prompt-e qwen3-vl-8b_few-shot qwen3-vl-8b-thinking_thinking; do
-    latest=$(ls -td "$OUT_DIR"/swap_detect_${ds}_${tag}_* 2>/dev/null | head -1)
-    if [ -n "$latest" ] && [ -f "$latest/results.csv" ]; then
-      cp "$latest/results.csv" "$RESULTS_DIR/swap_detect_${ds}_${tag}.csv"
-      rows=$(($(wc -l < "$latest/results.csv") - 1))
-      echo "  swap_detect_${ds}_${tag}.csv ($rows rows) ← $latest"
-    else
-      echo "  swap_detect_${ds}_${tag}.csv MISSING"
-    fi
-  done
-done
+python3 scripts/collect_outputs.py "$SET" --src "$OUT_DIR" --dest "$RESULTS_DIR"
 
-echo ""
 echo "DONE."
 echo "To pull results to laptop:"
 echo "  rsync -avz $CLUSTER_TRANSFER_HOST:$RESULTS_DIR/ ./results/$SET/"

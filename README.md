@@ -187,19 +187,52 @@ Both cluster job bodies (`cluster/run.sbatch`, `cluster/karolina/run.sbatch`) ru
 
 Some analyses were run on subsets; the matching full-dataset config sets exist alongside them:
 
-| Analysis | Subset configs (used in the paper) | Full-dataset configs | Runner (single GPU) | BSC matrix runner |
-|---|---|---|---|---|
-| Prompts A–E, few-shot, thinking | `ablation-subset/` (first 500) | `ablation-full/` | `run_ablation_subset.sh` | `cluster/run_matrix_ablation_subset.sh` |
-| Video mode (Qwen3-VL-8B, duplicated frames) | `video-subset/` (first 500) | `video-full/` | `run_video_subset.sh qwen3-vl-8b-video-dup` | `cluster/run_matrix_video_subset.sh qwen3-vl-8b-video-dup` |
-| Foreign-frame corruption | `foreign-named-subset/` (first 100) | `foreign-named-full/` | `run_foreign_subset.sh` | loop `cluster/submit.sh` over the directory |
+| Analysis | Subset configs (in the paper) | Full-dataset configs | Single-GPU runner |
+|---|---|---|---|
+| Prompts A–E, few-shot, thinking | `ablation-subset/` (Qwen3-VL-8B, first 500) | `ablation-full/` (all 5 models) | `run_ablation_subset.sh` |
+| Video mode | `video-subset/` (5 models, first 500) | `video-full/` (5 models) | `run_video_subset.sh` |
+| Foreign-frame corruption | `foreign-named-subset/` (Qwen3-VL-8B, first 100) | `foreign-named-full/` (all 5 models) | `run_foreign_subset.sh` |
 
-Every runner takes the set via `CFG_DIR` (default: the subset), e.g.
-`CFG_DIR=ablation-full bash run_ablation_subset.sh`; outputs go to `outputs-<set>/`, collected
-CSVs to `results/<set>/`. `SMOKE=1` caps any set at a few MTL-AQA scenarios. On Karolina,
-`cluster/karolina/submit.sh config/experiments/ablation-full/*.yaml` submits a set directly.
-Full sets drop `donor_limit` (foreign) and carry slurm time limits sized for whole datasets.
+Full sets drop `limit` (and `donor_limit`) and carry slurm times sized for whole datasets.
+In `ablation-full/`:
+- **Thinking** runs only where the model has a native thinking mode: Qwen3-VL-8B-Thinking
+  (separate checkpoint), Gemma-4-E4B (`enable_thinking` in the chat template), InternVL3.5-8B
+  (the model card's R1 system prompt; the task instruction moves into the user turn).
+  Qwen2.5-VL-7B and InternVL3-8B have none. Delimiters per model: `Model.THINKING_STYLES`
+  in `inference.py`; all use the same 1,024-token budget and constrained answer pass.
+- **Few-shot on InternVL** uses `max_dynamic_patch: 3` (≤ 1,024 tokens per image) so that
+  2 examples + query (24 images) fit the context; its Prompt A baseline uses the default tiling.
+
+Runners take the set via `CFG_DIR` (default: the subset) and optional filter words, e.g.
+`CFG_DIR=ablation-full bash run_ablation_subset.sh gemma-4-e4b few-shot`; outputs go to
+`outputs-<set>/`, and `scripts/collect_outputs.py` copies the newest run of every config to
+`results/<set>/` (flagging incomplete runs). `SMOKE=1` caps a run at a few MTL-AQA scenarios.
 In the swap-task sets, rows match the main runs item by item; foreign-frame labels are drawn
 by the current corruption code and do not match the main (noise) runs.
+
+### Running on another SLURM cluster
+
+`cluster/generic/` covers any SLURM cluster with one GPU per job. Copy
+`cluster/generic/env.sh.example` to `cluster/generic/env.sh` (host, paths, account/partition,
+modules), then:
+
+```bash
+# laptop
+cluster/generic/pack.sh                 # 1. manifests + referenced frames (~1.7 GB) + LoRA adapter -> bundle/timecatch-data.tar
+cluster/generic/push.sh                 # 2. git checkout of HEAD on the cluster (must be committed + pushed), bundle, env.sh
+# cluster login node, in $G_REMOTE_DIR
+bash cluster/generic/setup.sh           # 3. .venv (vLLM 0.19.1), HF models, data check
+SMOKE=1 bash cluster/generic/submit.sh ablation-full     # 4a. 30-min smoke jobs on MTL-AQA
+bash cluster/generic/submit.sh ablation-full             # 4b. one job per config (also: video-full, foreign-named-full, knockout)
+PENDING=1 bash cluster/generic/submit.sh ablation-full   #     resubmit only configs without a complete run
+bash cluster/generic/collect.sh         # 5. outputs-<set>/ -> results/<set>/
+# laptop
+cluster/generic/pull.sh                 # 6. results/<set>/ back
+```
+
+Datasets are not in git (`/datasets/` is gitignored; DriveLM frames fall under nuScenes'
+terms and MTL-AQA has no stated license), so the bundle is the only way the frames travel.
+The dataset manifests define the exact benchmark scenes and live only in that bundle.
 
 Each run writes a timestamped directory under `outputs/`; consolidated per-experiment CSVs
 land in `results/<model>/`. **`results/` is the source of truth for every number in the

@@ -1,0 +1,26 @@
+model: intern-vl-3
+dataset: clevrer
+seed: 42
+# Full dataset (no limit). Scene order and swap labels follow the full-run order
+# (seed 42): rows match results/intern-vl-3/swap_<task>_<ds>.csv item by item.
+out_dir: outputs-ablation-full
+script: scripts/swap_detect
+batch_size: 64
+
+slurm:
+  qos: acc_ehpc
+  time: "20:00:00"
+  gpus: 1
+  cpus_per_gpu: 20
+
+system_prompt: >
+  You are given a sequence of images showing a scene unfolding over time. The frames should appear in a natural temporal order, but two consecutive frames may have been swapped. Reply with only 'yes' if you detect a swap, or 'no' if the order looks correct.
+
+exp_suffix: few-shot
+few_shot: 2
+max_images: 24
+# InternVL tiles each image (up to 12 tiles + thumbnail, 256 tokens each), so 24
+# images overflow the context. Few-shot only: at most 3 tiles + thumbnail per image
+# (<= 1024 tokens), coarser than the Prompt A baseline's default tiling.
+mm_processor_kwargs:
+  max_dynamic_patch: 3

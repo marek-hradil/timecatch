@@ -1,0 +1,28 @@
+model: intern-vl-3
+dataset: mtl-aqa
+seed: 42
+script: scripts/corrupt_detect
+batch_size: 64
+# Frame-level anomaly = one frame replaced by a random frame from another dataset
+# (resized to the replaced frame's size). The donor dataset is drawn per scene and
+# named in the prompt ({donor} -> its description below), so the anomalous frame can
+# be spotted on its own, without comparing frames. Clean detect items name a donor too.
+# Donor frames come from every scene of each donor dataset (no donor_limit).
+corruption: foreign
+donor_datasets:
+  clevrer: "a computer-rendered image of simple 3D objects (cubes, spheres, cylinders) on a plain grey floor"
+  craft: "a flat 2D cartoon image of simple colored shapes and black lines on a white background"
+  drive-lm: "a photo taken from a car's front camera, showing a road and traffic"
+# Full dataset (no limit). Scene order matches results/intern-vl-3/<task>_<ds>.csv,
+# but corruption labels/positions are drawn by the current corruption code, so they
+# differ from the main (noise) runs: compare accuracies, not items.
+out_dir: outputs-foreign-named-full
+
+slurm:
+  qos: acc_ehpc
+  time: "02:00:00"
+  gpus: 1
+  cpus_per_gpu: 20
+
+system_prompt: >
+  You are given a sequence of images showing a scene unfolding over time. One frame may have been replaced with {donor}. Reply with only 'yes' if you see such a frame, or 'no' if there is none.

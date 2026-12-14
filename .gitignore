@@ -41,3 +41,7 @@ annotation-tool/.venv
 
 # Karolina user config
 cluster/karolina/env.sh
+
+# Generic-cluster user config and data bundle (cluster/generic/)
+cluster/generic/env.sh
+/bundle/

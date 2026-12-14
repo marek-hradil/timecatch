@@ -16,7 +16,7 @@ fi
 
 SET="${CFG_DIR:-video-subset}"
 OUT_DIR="outputs-$SET"          # must match out_dir in the configs
-RESULTS_DIR="$REMOTE_DIR/results-${MODEL}-$SET"
+RESULTS_DIR="$REMOTE_DIR/results-$SET"
 
 declare -a tasks=(swap-detect swap-localize)
 declare -a datasets=(clevrer craft drive-lm mtl-aqa)
@@ -76,24 +76,10 @@ done
 
 echo ""
 echo "=== collecting results into $RESULTS_DIR ==="
+# Per-model layout: $RESULTS_DIR/<model>/<task>_<ds>.csv (see scripts/collect_outputs.py).
 mkdir -p "$RESULTS_DIR"
-for task in swap_detect swap_localize; do
-  for ds in clevrer craft drive-lm mtl-aqa; do
-    latest=$(ls -td "$OUT_DIR"/${task}_${ds}_${MODEL}_* 2>/dev/null | head -1)
-    if [ -n "$latest" ] && [ -f "$latest/results.csv" ]; then
-      cp "$latest/results.csv" "$RESULTS_DIR/${task}_${ds}.csv"
-      rows=$(($(wc -l < "$latest/results.csv") - 1))
-      echo "  ${task}_${ds}.csv ($rows rows) ← $latest"
-    else
-      echo "  ${task}_${ds}.csv MISSING (no matching dir in $OUT_DIR/)"
-    fi
-  done
-done
+python3 scripts/collect_outputs.py "$SET" --src "$OUT_DIR" --dest "$RESULTS_DIR"
 
-echo ""
-echo "=== $RESULTS_DIR contents ==="
-ls -la "$RESULTS_DIR"
-echo ""
 echo "DONE."
 echo "To pull results to laptop:"
-echo "  rsync -avz $CLUSTER_TRANSFER_HOST:$RESULTS_DIR/ ./results/$SET/${MODEL}/"
+echo "  rsync -avz $CLUSTER_TRANSFER_HOST:$RESULTS_DIR/ ./results/$SET/"

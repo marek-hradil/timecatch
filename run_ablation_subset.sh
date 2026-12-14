@@ -1,20 +1,24 @@
 #!/bin/bash
-# Run the unified Qwen3-VL-8B swap-detect ablations (prompt A–E, few-shot,
-# thinking with a 1024-token budget), sequentially on a single-GPU machine, e.g. a
-# RunPod pod. CFG_DIR picks the config set under config/experiments/:
-#   ablation-subset (default): first 500 scenarios of the full-run order
-#   ablation-full:             whole datasets
-# The cluster equivalent is cluster/run_matrix_ablation_subset.sh.
+# Run the swap-detect ablations (prompts A–E, few-shot, thinking with a 1024-token
+# budget) sequentially on a single-GPU machine, e.g. a RunPod pod or one cluster
+# allocation. CFG_DIR picks the config set under config/experiments/:
+#   ablation-subset (default): Qwen3-VL-8B, first 500 scenarios of the full-run order
+#   ablation-full:             all 5 paper models, whole datasets (thinking only where
+#                              the model has a native thinking mode: Qwen3-VL, Gemma-4,
+#                              InternVL3.5)
+# The cluster equivalent is cluster/run_matrix_ablation_subset.sh; for a generic SLURM
+# cluster see cluster/generic/submit.sh.
 #
 # Usage:
-#   bash run_ablation_subset.sh                 # all 28 configs
-#   CFG_DIR=ablation-full bash run_ablation_subset.sh
-#   bash run_ablation_subset.sh thinking        # only configs matching *thinking*
-#   SMOKE=1 bash run_ablation_subset.sh         # 4 MTL-AQA scenarios per config
+#   bash run_ablation_subset.sh                         # every config of the set
+#   CFG_DIR=ablation-full bash run_ablation_subset.sh gemma-4-e4b few-shot
+#       # only configs whose name contains every filter word
+#       # (note: "intern-vl-3" also matches intern-vl-3-5; use "intern-vl-3-prompt" etc.)
+#   SMOKE=1 bash run_ablation_subset.sh                 # 4 MTL-AQA scenarios per config
 set -uo pipefail
 cd "$(dirname "$0")"
 
-FILTER="${1:-}"
+FILTERS=("$@")
 SET="${CFG_DIR:-ablation-subset}"
 CFG_DIR=config/experiments/$SET
 OUT=outputs-$SET          # must match out_dir in the configs
@@ -25,11 +29,17 @@ if [ "${SMOKE:-0}" = 1 ]; then OUT=$OUT-smoke; DEST=$DEST-smoke; fi
 export VLLM_ENABLE_V1_MULTIPROCESSING=0
 mkdir -p "$LOGS" "$DEST"
 
+matches() {
+  local f
+  for f in ${FILTERS[@]+"${FILTERS[@]}"}; do [[ "$1" == *"$f"* ]] || return 1; done
+  return 0
+}
+
 # Cheap runs first, thinking last: a budget/stock interruption loses the least.
-mapfile -t yamls < <(ls "$CFG_DIR"/*.yaml | grep -v thinking; ls "$CFG_DIR"/*thinking*.yaml)
+mapfile -t yamls < <(ls "$CFG_DIR"/*.yaml | grep -v thinking; ls "$CFG_DIR"/*thinking*.yaml 2>/dev/null)
 for yaml in "${yamls[@]}"; do
   name=$(basename "$yaml" .yaml)
-  [[ -n "$FILTER" && "$name" != *"$FILTER"* ]] && continue
+  matches "$name" || continue
   [[ "${SMOKE:-0}" = 1 && "$name" != *mtl-aqa* ]] && continue
   cfg="$yaml"
   if [ "${SMOKE:-0}" = 1 ]; then
@@ -44,15 +54,5 @@ for yaml in "${yamls[@]}"; do
   fi
 done
 
-# Collect: output dirs are swap_detect_<ds>_<model>_<suffix>_<timestamp>.
-for ds in clevrer craft drive-lm mtl-aqa; do
-  for tag in qwen3-vl-8b_prompt-a qwen3-vl-8b_prompt-b qwen3-vl-8b_prompt-c qwen3-vl-8b_prompt-d \
-             qwen3-vl-8b_prompt-e qwen3-vl-8b_few-shot qwen3-vl-8b-thinking_thinking; do
-    latest=$(ls -td "$OUT"/swap_detect_${ds}_${tag}_* 2>/dev/null | head -1)
-    [ -n "$latest" ] && [ -f "$latest/results.csv" ] || continue
-    cp "$latest/results.csv" "$DEST/swap_detect_${ds}_${tag}.csv"
-    [ -f "$latest/thinking.csv" ] && cp "$latest/thinking.csv" "$DEST/thinking_${ds}_${tag}.csv"
-    echo "  $DEST/swap_detect_${ds}_${tag}.csv ($(($(wc -l < "$latest/results.csv") - 1)) rows)"
-  done
-done
+python scripts/collect_outputs.py "$SET" --src "$OUT" --dest "$DEST"
 echo ALL_DONE
