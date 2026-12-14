@@ -2,6 +2,7 @@ import json
 import os
 import random
 import numpy as np
+import zlib
 from dataclasses import dataclass
 from pathlib import Path
 from PIL import Image as PILImage
@@ -22,6 +23,7 @@ class BinaryScenario:
     anomaly: bool
     scene_description: str | None = None
     paths: list[str] | None = None
+    donor: str | None = None  # corruption="foreign": donor dataset named in the prompt
 
 
 @dataclass
@@ -30,6 +32,7 @@ class PositionScenario:
     frames: list[PILImage.Image]
     position: tuple[int, int]
     scene_description: str | None = None
+    donor: str | None = None  # corruption="foreign": donor dataset named in the prompt
 
 
 @dataclass
@@ -133,9 +136,17 @@ class Dataset:
             paths=list(paths),
         )
 
-    def sample(self, n: int | None = None) -> list[Scenario]:
+    def entries(self, n: int | None = None, limit: int | None = None) -> list[_Entry]:
+        # limit keeps only the first `limit` entries of the selection. With
+        # n=None this is a prefix of the full-run order, so the subset's scenes
+        # (and, in SwapDataset/CorruptDataset, their per-scene draws) match the
+        # full-run CSV rows.
         rng = random.Random(self.seed)
-        return [self._load(name, paths, desc) for name, paths, desc in self._select(n, rng)]
+        entries = self._select(n, rng)
+        return entries if limit is None else entries[:limit]
+
+    def sample(self, n: int | None = None, limit: int | None = None) -> list[Scenario]:
+        return [self._load(name, paths, desc) for name, paths, desc in self.entries(n, limit)]
 
     def entry_by_name(self, name: str) -> "_Entry | None":
         for entry in self._index:
@@ -199,10 +210,10 @@ class SwapDataset:
     ) -> tuple[list[PILImage.Image], list[str] | None, tuple[int, int]]:
         return swap_pair(frames, paths, rng.randrange(len(frames) - 1))
 
-    def sample_binary(self, n: int | None = None) -> list[BinaryScenario]:
+    def sample_binary(self, n: int | None = None, limit: int | None = None) -> list[BinaryScenario]:
         rng = random.Random(self._seed)
         result = []
-        for s in self._dataset.sample(n):
+        for s in self._dataset.sample(n, limit):
             if rng.random() < 0.5:
                 frames, paths, _ = self._swap(s.frames, s.paths, rng)
                 result.append(BinaryScenario(name=s.name, frames=frames, anomaly=True, scene_description=s.scene_description, paths=paths))
@@ -211,10 +222,10 @@ class SwapDataset:
                 result.append(BinaryScenario(name=s.name, frames=list(s.frames), anomaly=False, scene_description=s.scene_description, paths=paths))
         return result
 
-    def sample_position(self, n: int | None = None) -> list[PositionScenario]:
+    def sample_position(self, n: int | None = None, limit: int | None = None) -> list[PositionScenario]:
         rng = random.Random(self._seed)
         result = []
-        for s in self._dataset.sample(n):
+        for s in self._dataset.sample(n, limit):
             frames, _, position = self._swap(s.frames, s.paths, rng)
             result.append(PositionScenario(name=s.name, frames=frames, position=position, scene_description=s.scene_description))
         return result
@@ -262,35 +273,158 @@ class ShuffleDataset:
         return result
 
 
+CORRUPTIONS = ("flip", "shuffle", "selftile", "foreign")
+
+
+def tile_shuffle(img: PILImage.Image, grid: int, seed: int) -> PILImage.Image:
+    """Cut the image into a grid x grid set of tiles and rearrange them randomly.
+
+    Tile boundaries use integer splits, so images whose sides are not divisible
+    by `grid` get tiles that differ by at most one pixel; tiles are only swapped
+    between slots of identical size, keeping the output the same size as the input.
+    """
+    a = np.asarray(img.convert("RGB"))
+    ys = np.linspace(0, a.shape[0], grid + 1).astype(int)
+    xs = np.linspace(0, a.shape[1], grid + 1).astype(int)
+    slots = [(ys[r], ys[r + 1], xs[c], xs[c + 1]) for r in range(grid) for c in range(grid)]
+    rng = np.random.default_rng(seed)
+    # Group slots by shape so every tile lands in a slot of the same size.
+    by_shape: dict[tuple[int, int], list[int]] = {}
+    for k, (y0, y1, x0, x1) in enumerate(slots):
+        by_shape.setdefault((y1 - y0, x1 - x0), []).append(k)
+    out = a.copy()
+    for ks in by_shape.values():
+        for src, dst in zip(ks, rng.permutation(ks)):
+            y0, y1, x0, x1 = slots[src]
+            Y0, Y1, X0, X1 = slots[dst]
+            out[Y0:Y1, X0:X1] = a[y0:y1, x0:x1]
+    return PILImage.fromarray(out)
+
+
+def self_tile(img: PILImage.Image) -> PILImage.Image:
+    """Shrink the frame 2x and repeat it as four identical copies in a 2x2 grid
+    (same output size; odd sizes get a one-pixel seam filled by edge copies)."""
+    img = img.convert("RGB")
+    w, h = img.size
+    hw, hh = w // 2, h // 2
+    small = img.resize((hw, hh), PILImage.Resampling.LANCZOS)
+    out = PILImage.new("RGB", (w, h))
+    for x in (0, w - hw):
+        for y in (0, h - hh):
+            out.paste(small, (x, y))
+    return out
+
+
 class CorruptDataset:
-    def __init__(self, dataset: Dataset):
+    """Replaces one frame with an anomalous version of itself.
+
+    corruption="flip":    the frame flipped top-to-bottom (gravity upside down).
+    corruption="shuffle": the frame cut into grid x grid tiles and randomly rearranged.
+    corruption="selftile": the frame shrunk 2x and repeated as a 2x2 grid of identical copies.
+    corruption="foreign": the frame replaced by a frame from another dataset, resized to
+        the replaced frame's size (so image size and token count give no cue). The donor
+        dataset is drawn once per scene, uniformly from `donor_pools` (seeded by the scene
+        name), and stored on the scenario as `donor` so the prompt can name what kind of
+        image to look for. Clean detect items get a donor too, so the prompt does not
+        reveal whether a frame was replaced. The donor frame is drawn uniformly from that
+        dataset's pool, seeded by scene name and frame index.
+
+    The anomaly/position choices come from the same RNG stream for every corruption
+    (the shuffle permutation is seeded from the scenario name and frame index, not
+    from that stream; likewise the foreign donor draw), so all corruptions corrupt
+    the same frames.
+    """
+
+    def __init__(
+        self,
+        dataset: Dataset,
+        corruption: str = "flip",
+        grid: int = 4,
+        donor_pools: dict[str, list[str]] | None = None,
+    ):
+        if corruption not in CORRUPTIONS:
+            raise ValueError(f"unknown corruption {corruption!r}; expected one of {CORRUPTIONS}")
+        if corruption == "foreign" and not (donor_pools and all(donor_pools.values())):
+            raise ValueError("corruption='foreign' needs non-empty donor_pools")
         self._dataset = dataset
         self._seed = dataset.seed
+        self._corruption = corruption
+        self._grid = grid
+        self._donor_pools = donor_pools
 
-    def _corrupt(self, frames: list[PILImage.Image], rng: random.Random) -> tuple[list[PILImage.Image], tuple[int, int]]:
+    def corrupt_frame(self, img: PILImage.Image, name: str, i: int) -> PILImage.Image:
+        if self._corruption == "flip":
+            return img.transpose(PILImage.Transpose.FLIP_TOP_BOTTOM)
+        if self._corruption == "selftile":
+            return self_tile(img)
+        seed = zlib.crc32(f"{self._seed}:{name}:{i}".encode())
+        if self._corruption == "foreign":
+            return self.donor_frame(img.size, name, seed)
+        return tile_shuffle(img, self._grid, seed)
+
+    def donor_for(self, name: str) -> str | None:
+        """Donor dataset for a scene (None unless corruption='foreign')."""
+        if self._corruption != "foreign":
+            return None
+        rng = random.Random(zlib.crc32(f"{self._seed}:{name}:donor".encode()))
+        return rng.choice(sorted(self._donor_pools))
+
+    def donor_path(self, name: str, seed: int) -> str:
+        return random.Random(seed).choice(self._donor_pools[self.donor_for(name)])
+
+    def donor_frame(self, size: tuple[int, int], name: str, seed: int) -> PILImage.Image:
+        with PILImage.open(self.donor_path(name, seed)) as donor:
+            return donor.convert("RGB").resize(size, PILImage.Resampling.LANCZOS)
+
+    def _corrupt(self, frames: list[PILImage.Image], rng: random.Random, name: str) -> tuple[list[PILImage.Image], tuple[int, int]]:
         frames = list(frames)
         i = rng.randrange(len(frames))
-        w, h = frames[i].size
-        np_rng = np.random.default_rng(rng.randint(0, 2**32 - 1))
-        noise = np_rng.integers(0, 256, (h, w, 3), dtype=np.uint8)
-        frames[i] = PILImage.fromarray(noise)
+        frames[i] = self.corrupt_frame(frames[i], name, i)
         return frames, (i, i)
 
-    def sample_binary(self, n: int | None = None) -> list[BinaryScenario]:
+    def sample_binary(self, n: int | None = None, limit: int | None = None) -> list[BinaryScenario]:
         rng = random.Random(self._seed)
         result = []
-        for s in self._dataset.sample(n):
+        for s in self._dataset.sample(n, limit=limit):
             if rng.random() < 0.5:
-                frames, _ = self._corrupt(s.frames, rng)
-                result.append(BinaryScenario(name=s.name, frames=frames, anomaly=True, scene_description=s.scene_description))
+                frames, _ = self._corrupt(s.frames, rng, s.name)
+                result.append(BinaryScenario(name=s.name, frames=frames, anomaly=True, scene_description=s.scene_description, donor=self.donor_for(s.name)))
             else:
-                result.append(BinaryScenario(name=s.name, frames=list(s.frames), anomaly=False, scene_description=s.scene_description))
+                result.append(BinaryScenario(name=s.name, frames=list(s.frames), anomaly=False, scene_description=s.scene_description, donor=self.donor_for(s.name)))
         return result
 
-    def sample_position(self, n: int | None = None) -> list[PositionScenario]:
+    def sample_position(self, n: int | None = None, limit: int | None = None) -> list[PositionScenario]:
         rng = random.Random(self._seed)
         result = []
-        for s in self._dataset.sample(n):
-            frames, position = self._corrupt(s.frames, rng)
-            result.append(PositionScenario(name=s.name, frames=frames, position=position, scene_description=s.scene_description))
+        for s in self._dataset.sample(n, limit=limit):
+            frames, position = self._corrupt(s.frames, rng, s.name)
+            result.append(PositionScenario(name=s.name, frames=frames, position=position, scene_description=s.scene_description, donor=self.donor_for(s.name)))
         return result
+
+
+def donor_pools_from_config(cfg: dict) -> dict[str, list[str]] | None:
+    """Frame-path pools for corruption='foreign', keyed by dataset name: one pool
+    per dataset in cfg["donor_datasets"] (a list of names, or a mapping
+    name -> prompt description), holding every frame of that dataset's first
+    cfg["donor_limit"] scenes in run order (all scenes if unset)."""
+    names = cfg.get("donor_datasets")
+    if not names:
+        return None
+    import yaml
+    root = Path(__file__).parent / "config" / "datasets"
+    pools = {}
+    for name in names:
+        with open(root / f"{name}.yaml") as f:
+            d = yaml.safe_load(f)
+        ds = Dataset(d["path"], d["seq_len_min"], d["seq_len_max"], seed=cfg["seed"], manifest=d.get("manifest"))
+        pools[name] = [p for _, paths, _ in ds.entries(limit=cfg.get("donor_limit")) for p in paths]
+    return pools
+
+
+def system_prompt_for(cfg: dict, scenario) -> str:
+    """cfg["system_prompt"], with {donor} filled from cfg["donor_datasets"][scenario.donor]
+    when the scenario has a donor (corruption='foreign')."""
+    donor = getattr(scenario, "donor", None)
+    if donor is None or not isinstance(cfg.get("donor_datasets"), dict):
+        return cfg["system_prompt"]
+    return cfg["system_prompt"].format(donor=cfg["donor_datasets"][donor])

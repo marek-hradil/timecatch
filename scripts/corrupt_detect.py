@@ -4,7 +4,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import argparse
 from config import load
-from dataset import Dataset, CorruptDataset
+from dataset import Dataset, CorruptDataset, donor_pools_from_config, system_prompt_for
 from decoding import DETECT_PATTERN
 from inference import Model, Prompt, build_messages
 from results import Results
@@ -15,7 +15,7 @@ def main(cfg: dict) -> None:
     model_id = cfg["model"]["path"]
     video_mode = cfg["model"].get("video_mode", False)
     base = Dataset(cfg["dataset"]["path"], cfg["dataset"]["seq_len_min"], cfg["dataset"]["seq_len_max"], seed=cfg["seed"], manifest=cfg["dataset"].get("manifest"))
-    scenarios = CorruptDataset(base).sample_binary(cfg.get("n"))
+    scenarios = CorruptDataset(base, corruption=cfg.get("corruption", "flip"), grid=cfg.get("grid", 4), donor_pools=donor_pools_from_config(cfg)).sample_binary(cfg.get("n"), limit=cfg.get("limit"))
     exp_name = f"corrupt_detect_{cfg['dataset']['name']}_{cfg['model']['name']}"
     results = Results(exp_name, cfg["model"]["name"], total=len(scenarios), out_dir=cfg.get("out_dir", "outputs"))
 
@@ -23,7 +23,7 @@ def main(cfg: dict) -> None:
     batch_size = cfg.get("batch_size", len(scenarios))
     for i in range(0, len(scenarios), batch_size):
         batch = scenarios[i:i + batch_size]
-        prompts = [Prompt(s.frames, cfg["system_prompt"], s.scene_description if include_scene_desc else None) for s in batch]
+        prompts = [Prompt(s.frames, system_prompt_for(cfg, s), s.scene_description if include_scene_desc else None) for s in batch]
         requests = [(build_messages(p, model_id, video_mode), p.images) for p in prompts]
         answers = model.ask_batch(requests, pattern=DETECT_PATTERN)
         for s, answer in zip(batch, answers):

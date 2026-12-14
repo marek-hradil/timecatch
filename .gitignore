@@ -38,3 +38,6 @@ annotation-tool/.venv
 
 # Secrets
 .env
+
+# Karolina user config
+cluster/karolina/env.sh

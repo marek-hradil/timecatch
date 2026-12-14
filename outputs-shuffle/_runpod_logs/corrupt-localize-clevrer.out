@@ -1,0 +1,138 @@
+INFO 11-29 16:20:07 [arg_utils.py:737] HF_HUB_OFFLINE is True, replace model_id [Qwen/Qwen3-VL-8B-Instruct] to model_path [/workspace/hf_cache/hub/models--Qwen--Qwen3-VL-8B-Instruct/snapshots/0c351dd01ed87e9c1b53cbc748cba10e6187ff3b]
+INFO 11-29 16:20:07 [utils.py:240] non-default args: {'trust_remote_code': True, 'max_model_len': 32768, 'disable_log_stats': True, 'limit_mm_per_prompt': {'image': 16, 'video': 0, 'audio': 0}, 'model': '/workspace/hf_cache/hub/models--Qwen--Qwen3-VL-8B-Instruct/snapshots/0c351dd01ed87e9c1b53cbc748cba10e6187ff3b'}
+WARNING 11-29 16:20:07 [arg_utils.py:1503] The global random seed is set to 0. Since VLLM_ENABLE_V1_MULTIPROCESSING is set to False, this may affect the random state of the Python process that launched vLLM.
+INFO 11-29 16:20:07 [model.py:568] Resolved architecture: Qwen3VLForConditionalGeneration
+INFO 11-29 16:20:07 [model.py:1697] Using max model len 32768
+INFO 11-29 16:20:07 [scheduler.py:239] Chunked prefill is enabled with max_num_batched_tokens=8192.
+INFO 11-29 16:20:07 [vllm.py:886] Asynchronous scheduling is enabled.
+INFO 11-29 16:20:07 [kernel.py:212] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'])
+INFO 11-29 16:20:14 [core.py:109] Initializing a V1 LLM engine (v0.21.0) with config: model='/workspace/hf_cache/hub/models--Qwen--Qwen3-VL-8B-Instruct/snapshots/0c351dd01ed87e9c1b53cbc748cba10e6187ff3b', speculative_config=None, tokenizer='/workspace/hf_cache/hub/models--Qwen--Qwen3-VL-8B-Instruct/snapshots/0c351dd01ed87e9c1b53cbc748cba10e6187ff3b', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=True, dtype=torch.bfloat16, max_seq_len=32768, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=False, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False), seed=0, served_model_name=/workspace/hf_cache/hub/models--Qwen--Qwen3-VL-8B-Instruct/snapshots/0c351dd01ed87e9c1b53cbc748cba10e6187ff3b, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::linear_attention', 'vllm::plamo2_mamba_mixer', 'vllm::gdn_attention_core', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::kda_attention', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': [], 'compile_ranges_endpoints': [8192], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'size_asserts': False, 'alignment_asserts': False, 'scalar_asserts': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'enable_sp': False, 'fuse_gemm_comms': False, 'fuse_allreduce_rms': False, 'fuse_act_padding': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native']), enable_flashinfer_autotune=False, moe_backend='auto')
+INFO 11-29 16:20:14 [parallel_state.py:1410] world_size=1 rank=0 local_rank=0 distributed_init_method=tcp://172.16.64.2:53589 backend=nccl
+INFO 11-29 16:20:14 [parallel_state.py:1723] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, EP rank N/A, EPLB rank N/A
+INFO 11-29 16:20:15 [topk_topp_sampler.py:45] Using FlashInfer for top-p & top-k sampling.
+INFO 11-29 16:20:15 [gpu_model_runner.py:4857] Starting to load model /workspace/hf_cache/hub/models--Qwen--Qwen3-VL-8B-Instruct/snapshots/0c351dd01ed87e9c1b53cbc748cba10e6187ff3b...
+INFO 11-29 16:20:15 [cuda.py:427] Using backend AttentionBackendEnum.FLASH_ATTN for vit attention
+INFO 11-29 16:20:15 [mm_encoder_attention.py:372] Using AttentionBackendEnum.FLASH_ATTN for MMEncoderAttention.
+INFO 11-29 16:20:15 [kernel.py:212] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'])
+INFO 11-29 16:20:15 [cuda.py:372] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].
+INFO 11-29 16:20:15 [flash_attn.py:641] Using FlashAttention version 2
+INFO 11-29 16:20:16 [weight_utils.py:938] Filesystem type for checkpoints: OVERLAY. Checkpoint size: 16.33 GiB. Available RAM: 459.77 GiB.
+INFO 11-29 16:20:16 [weight_utils.py:961] Auto-prefetch is disabled because the filesystem (OVERLAY) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+INFO 11-29 16:20:18 [default_loader.py:397] Loading weights took 2.81 seconds
+INFO 11-29 16:20:19 [gpu_model_runner.py:4959] Model loading took 16.79 GiB memory and 3.342172 seconds
+INFO 11-29 16:20:19 [gpu_model_runner.py:5920] Encoder cache will be initialized with a budget of 16384 tokens, and profiled with 1 image items of the maximum feature size.
+INFO 11-29 16:20:24 [backends.py:1089] Using cache directory: /root/.cache/vllm/torch_compile_cache/9b267d4117/rank_0_0/backbone for vLLM's torch.compile
+INFO 11-29 16:20:24 [backends.py:1148] Dynamo bytecode transform time: 2.79 s
+INFO 11-29 16:20:29 [backends.py:292] Directly load the compiled graph(s) for compile range (1, 8192) from the cache, took 4.774 s
+INFO 11-29 16:20:29 [decorators.py:311] Directly load AOT compilation from path /root/.cache/vllm/torch_compile_cache/torch_aot_compile/f689546fe6678d17b950021fe3869de6bd76eedffa1b394a13c71fadaa0c9dcf/rank_0_0/model
+INFO 11-29 16:20:29 [monitor.py:53] torch.compile took 7.90 s in total
+INFO 11-29 16:20:29 [monitor.py:81] Initial profiling/warmup run took 0.02 s
+INFO 11-29 16:20:30 [gpu_model_runner.py:6063] Profiling CUDA graph memory: PIECEWISE=51 (largest=512), FULL=35 (largest=256)
+INFO 11-29 16:20:31 [gpu_model_runner.py:6142] Estimated CUDA graph memory: 0.51 GiB total
+INFO 11-29 16:20:32 [gpu_worker.py:462] Available KV cache memory: 21.21 GiB
+INFO 11-29 16:20:32 [gpu_worker.py:477] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.9200 is equivalent to --gpu-memory-utilization=0.9086 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.9314. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.
+INFO 11-29 16:20:32 [kv_cache_utils.py:1710] GPU KV cache size: 154,448 tokens
+INFO 11-29 16:20:32 [kv_cache_utils.py:1711] Maximum concurrency for 32,768 tokens per request: 4.71x
+INFO 11-29 16:20:32 [kernel_warmup.py:44] Skipping FlashInfer autotune because it is disabled.
+INFO 11-29 16:20:38 [gpu_model_runner.py:6243] Graph capturing finished in 6 secs, took 0.52 GiB
+INFO 11-29 16:20:38 [gpu_worker.py:621] CUDA graph pool memory: 0.52 GiB (actual), 0.51 GiB (estimated), difference: 0.01 GiB (2.3%).
+INFO 11-29 16:20:38 [jit_monitor.py:54] Kernel JIT monitor activated — Triton JIT compilations during inference will be logged as warnings.
+INFO 11-29 16:20:38 [core.py:299] init engine (profile, create kv cache, warmup model) took 18.88 s (compilation: 7.90 s)
+WARNING 11-29 16:20:53 [jit_monitor.py:103] Triton kernel JIT compilation during inference: _compute_slot_mapping_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+WARNING 11-29 16:20:53 [jit_monitor.py:103] Triton kernel JIT compilation during inference: _bilinear_pos_embed_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+WARNING 11-29 16:20:53 [jit_monitor.py:103] Triton kernel JIT compilation during inference: apply_token_bitmask_inplace_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+WARNING 11-29 16:20:56 [jit_monitor.py:103] Triton kernel JIT compilation during inference: rotary_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+[1/92] scene_10451  seq=4  gt=0  answer=1
+[2/92] scene_12335  seq=7  gt=0  answer=3
+[3/92] scene_10190  seq=5  gt=2  answer=3
+[4/92] scene_11214  seq=7  gt=1  answer=2
+[5/92] scene_14182  seq=8  gt=3  answer=4
+[6/92] scene_10816  seq=6  gt=1  answer=2
+[7/92] scene_12725  seq=5  gt=0  answer=2
+[8/92] scene_11862  seq=7  gt=5  answer=6
+[9/92] scene_10370  seq=7  gt=5  answer=6
+[10/92] scene_10602  seq=5  gt=4  answer=5
+[11/92] scene_10604  seq=4  gt=0  answer=2
+[12/92] scene_11234  seq=5  gt=4  answer=5
+[13/92] scene_13332  seq=6  gt=3  answer=4
+[14/92] scene_13712  seq=7  gt=0  answer=1
+[15/92] scene_11618  seq=5  gt=0  answer=2
+[16/92] scene_14685  seq=6  gt=0  answer=2
+[17/92] scene_14596  seq=5  gt=1  answer=2
+[18/92] scene_10433  seq=6  gt=1  answer=2
+[19/92] scene_14822  seq=4  gt=0  answer=1
+[20/92] scene_10526  seq=8  gt=3  answer=4
+[21/92] scene_13476  seq=7  gt=5  answer=6
+[22/92] scene_11931  seq=7  gt=5  answer=6
+[23/92] scene_13874  seq=5  gt=4  answer=5
+[24/92] scene_13400  seq=5  gt=3  answer=4
+[25/92] scene_10022  seq=5  gt=1  answer=2
+[26/92] scene_14637  seq=7  gt=3  answer=4
+[27/92] scene_11033  seq=5  gt=4  answer=5
+[28/92] scene_13535  seq=6  gt=2  answer=3
+[29/92] scene_11789  seq=4  gt=0  answer=1
+[30/92] scene_14760  seq=6  gt=1  answer=2
+[31/92] scene_10422  seq=7  gt=5  answer=6
+[32/92] scene_13334  seq=7  gt=3  answer=4
+[33/92] scene_11354  seq=6  gt=2  answer=3
+[34/92] scene_12758  seq=6  gt=2  answer=3
+[35/92] scene_10673  seq=6  gt=1  answer=2
+[36/92] scene_14868  seq=8  gt=3  answer=4
+[37/92] scene_14583  seq=7  gt=6  answer=7
+[38/92] scene_14110  seq=7  gt=2  answer=3
+[39/92] scene_11305  seq=8  gt=1  answer=2
+[40/92] scene_11038  seq=6  gt=0  answer=1
+[41/92] scene_13860  seq=5  gt=3  answer=4
+[42/92] scene_12439  seq=6  gt=0  answer=1
+[43/92] scene_12050  seq=8  gt=5  answer=6
+[44/92] scene_11700  seq=8  gt=5  answer=6
+[45/92] scene_10853  seq=7  gt=4  answer=5
+[46/92] scene_13614  seq=4  gt=2  answer=3
+[47/92] scene_14012  seq=8  gt=0  answer=1
+[48/92] scene_14768  seq=4  gt=3  answer=4
+[49/92] scene_10882  seq=6  gt=4  answer=5
+[50/92] scene_13429  seq=5  gt=0  answer=1
+[51/92] scene_11613  seq=8  gt=6  answer=7
+[52/92] scene_14660  seq=5  gt=0  answer=1
+[53/92] scene_11181  seq=7  gt=4  answer=5
+[54/92] scene_12067  seq=8  gt=4  answer=5
+[55/92] scene_13220  seq=5  gt=4  answer=5
+[56/92] scene_11769  seq=8  gt=5  answer=6
+[57/92] scene_10849  seq=6  gt=4  answer=5
+[58/92] scene_13490  seq=8  gt=3  answer=4
+[59/92] scene_14188  seq=6  gt=5  answer=6
+[60/92] scene_11892  seq=8  gt=1  answer=2
+[61/92] scene_12197  seq=4  gt=0  answer=1
+[62/92] scene_12873  seq=8  gt=3  answer=4
+[63/92] scene_11292  seq=4  gt=2  answer=3
+[64/92] scene_11208  seq=5  gt=0  answer=1
+[65/92] scene_12207  seq=4  gt=1  answer=2
+[66/92] scene_12718  seq=4  gt=0  answer=1
+[67/92] scene_11252  seq=8  gt=6  answer=7
+[68/92] scene_11438  seq=7  gt=2  answer=3
+[69/92] scene_14554  seq=8  gt=7  answer=8
+[70/92] scene_12331  seq=5  gt=2  answer=3
+[71/92] scene_13520  seq=6  gt=1  answer=2
+[72/92] scene_12483  seq=8  gt=5  answer=6
+[73/92] scene_10255  seq=7  gt=2  answer=3
+[74/92] scene_14769  seq=8  gt=3  answer=4
+[75/92] scene_14465  seq=7  gt=5  answer=6
+[76/92] scene_11886  seq=7  gt=2  answer=3
+[77/92] scene_10821  seq=5  gt=0  answer=1
+[78/92] scene_13966  seq=5  gt=4  answer=5
+[79/92] scene_12082  seq=6  gt=5  answer=6
+[80/92] scene_14950  seq=5  gt=1  answer=2
+[81/92] scene_11494  seq=7  gt=4  answer=5
+[82/92] scene_13345  seq=6  gt=5  answer=6
+[83/92] scene_10550  seq=7  gt=1  answer=2
+[84/92] scene_14808  seq=8  gt=2  answer=3
+[85/92] scene_10415  seq=8  gt=7  answer=8
+[86/92] scene_12683  seq=8  gt=6  answer=7
+[87/92] scene_10976  seq=5  gt=2  answer=3
+[88/92] scene_13346  seq=4  gt=1  answer=2
+[89/92] scene_13103  seq=6  gt=5  answer=6
+[90/92] scene_11768  seq=6  gt=2  answer=3
+[91/92] scene_13149  seq=6  gt=0  answer=1
+[92/92] scene_11607  seq=4  gt=1  answer=2
+
+=== corrupt_localize_clevrer_qwen3-vl-8b | qwen3-vl-8b | 92 trials ===

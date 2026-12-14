@@ -1,0 +1,15 @@
+11:12:35 SETUP
+11:13:46 START
+11:59:56 END exit=0
+n per condition: 400  (200 scenes)
+              ko_within     ko_between   patch_within  patch_between     patch_both
+None               98.8           98.8           51.5           51.5           51.5
+early              95.2           61.0           54.2           54.0           59.2
+mid                62.5           50.0           84.0           78.0           94.5
+late               98.8           98.8           51.5           52.8           52.2
+
+    None   & 98.8 & 98.8 & 51.5 & 51.5 & 51.5 \\
+    \addlinespace[3pt]
+    Early  & 95.2 & 61.0 & 54.2 & 54.0 & 59.2 \\
+    Middle & 62.5 & 50.0 & 84.0 & 78.0 & 94.5 \\
+    Late   & 98.8 & 98.8 & 51.5 & 52.8 & 52.2 \\

@@ -1,0 +1,21 @@
+model: qwen3-vl-8b
+dataset: mtl-aqa
+seed: 42
+script: corrupt_localize
+batch_size: 64
+# Frame-level anomaly = one frame replaced by a random frame from another dataset
+# (resized to the replaced frame's size). The donor dataset is drawn per scene and
+# named in the prompt ({donor} -> its description below), so the anomalous frame can
+# be spotted on its own, without comparing frames. Clean detect items name a donor too.
+# Donor frames come from the first `donor_limit` scenes of each donor dataset.
+corruption: foreign
+donor_datasets:
+  clevrer: "a computer-rendered image of simple 3D objects (cubes, spheres, cylinders) on a plain grey floor"
+  craft: "a flat 2D cartoon image of simple colored shapes and black lines on a white background"
+  drive-lm: "a photo taken from a car's front camera, showing a road and traffic"
+donor_limit: 500
+limit: 100
+out_dir: outputs-foreign-named-subset
+
+system_prompt: >
+  You are given a sequence of images showing a scene unfolding over time. Exactly one frame has been replaced with {donor}. Reply with only the number of that frame. Use 1-based indexing (1 for the first frame).

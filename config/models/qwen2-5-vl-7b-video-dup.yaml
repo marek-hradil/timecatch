@@ -1,0 +1,6 @@
+name: qwen2-5-vl-7b-video-dup
+path: Qwen/Qwen2.5-VL-7B-Instruct
+tensor_parallel_size: 1
+video_mode: true
+# Repeat each frame twice so every Qwen temporal patch (size 2) holds one original frame.
+duplicate_frames: true

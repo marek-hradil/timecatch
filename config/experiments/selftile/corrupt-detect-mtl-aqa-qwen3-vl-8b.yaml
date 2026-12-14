@@ -1,0 +1,16 @@
+model: qwen3-vl-8b
+dataset: mtl-aqa
+seed: 42
+script: corrupt_detect
+corruption: selftile
+n: 50
+batch_size: 64
+out_dir: outputs-selftile
+
+slurm:
+  partition: qgpu_exp
+  time: "01:00:00"
+  gpus: 1
+
+system_prompt: >
+  You are given a sequence of images showing a scene unfolding over time. One frame may have been replaced by a tiled version of itself: the frame shrunk and repeated as four identical copies in a 2x2 grid. Reply with only 'yes' if you see such a tiled frame, or 'no' if every frame shows a single scene.

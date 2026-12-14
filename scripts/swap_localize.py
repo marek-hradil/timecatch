@@ -18,7 +18,7 @@ def run(cfg: dict, model: Model) -> None:
     model_id = cfg["model"]["path"]
     video_mode = cfg["model"].get("video_mode", False)
     base = Dataset(cfg["dataset"]["path"], cfg["dataset"]["seq_len_min"], cfg["dataset"]["seq_len_max"], seed=cfg["seed"], manifest=cfg["dataset"].get("manifest"))
-    scenarios = SwapDataset(base).sample_position(cfg.get("n"))
+    scenarios = SwapDataset(base).sample_position(cfg.get("n"), limit=cfg.get("limit"))
     exp_name = f"swap_localize_{cfg['dataset']['name']}_{cfg['model']['name']}"
     results = Results(exp_name, cfg["model"]["name"], total=len(scenarios), out_dir=cfg.get("out_dir", "outputs"))
 

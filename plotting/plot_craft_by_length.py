@@ -5,7 +5,9 @@ A dotted vertical line marks the craft / craft-long boundary at seq_len 8.5.
 
 Usage:
   python plotting/plot_craft_by_length.py                        # auto-discover results/*
-  python plotting/plot_craft_by_length.py results/qwen3-vl-8b results/intern-vl-3-5
+  python plotting/plot_craft_by_length.py results/qwen3-vl-8b   # → craft_combined_by_length_qwen3-vl-8b.png
+  (a single model dir gives the compact stacked 2-panel layout: Detect / Localize,
+   frame vs temporal task per panel)
 """
 
 import csv
@@ -112,11 +114,16 @@ def load_model_task(model_dir: str, task: str) -> list[dict]:
     for ds in ("craft", "craft-long"):
         path = os.path.join(model_dir, f"{task}_{ds}.csv")
         if os.path.exists(path):
-            rows.extend(LOADERS[task](path))
+            loaded = LOADERS[task](path)
+            if ds == "craft-long":
+                # craft-long CSVs also hold the 8-frame scenes already in craft;
+                # the paper's CRAFT-long (1,101 seqs) is 9-16 frames only
+                loaded = [r for r in loaded if r["seq_len"] > 8]
+            rows.extend(loaded)
     return rows
 
 
-def main(result_dirs: list[str]) -> None:
+def main(result_dirs: list[str], suffix: str = "") -> None:
     # data[task][model_label] = {seq_len: [correct, ...]}
     buckets: dict[str, dict[str, dict[int, list[bool]]]] = {t: {} for t in TASKS}
     all_lens_set: set[int] = set()
@@ -215,10 +222,75 @@ def main(result_dirs: list[str]) -> None:
     )
     fig.tight_layout(rect=[0, 0.12, 1, 1])
 
-    out = os.path.join(BASE, "figures", "craft_combined_by_length.png")
+    out = os.path.join(BASE, "figures", f"craft_combined_by_length{suffix}.png")
     fig.savefig(out, dpi=150, bbox_inches="tight")
     plt.close(fig)
     print(f"\n→ {out}")
+
+
+SMALL_BUCKET = 10  # lengths with fewer sequences get hollow markers
+TASK_COLORS = {"corrupt": MODEL_PALETTE[0], "swap": MODEL_PALETTE[1]}
+KIND_LABELS = {"corrupt": "Frame", "swap": "Temporal"}
+
+
+def plot_compact(model_dir: str, suffix: str) -> None:
+    """Single model: two stacked panels (Detect, Localize), frame vs temporal task in each."""
+    model_key = os.path.basename(model_dir.rstrip("/"))
+    label = MODEL_LABELS.get(model_key, model_key)
+    data = {t: {} for t in TASKS}
+    for task in TASKS:
+        for r in load_model_task(model_dir, task):
+            data[task].setdefault(r["seq_len"], []).append(r["correct"])
+    lens = sorted({sl for t in TASKS for sl in data[t]})
+    if not lens:
+        sys.exit("No data found.")
+
+    fig, axes = plt.subplots(2, 1, figsize=(6, 6.2), sharex=True)
+    for ax, mode in zip(axes, ("detect", "localize")):
+        for kind in ("corrupt", "swap"):
+            task = f"{kind}_{mode}"
+            color = TASK_COLORS[kind]
+            xs = [sl for sl in lens if data[task].get(sl)]
+            ys = [100 * sum(data[task][sl]) / len(data[task][sl]) for sl in xs]
+            ns = [len(data[task][sl]) for sl in xs]
+            ax.plot(xs, ys, color=color, linewidth=1.8, label=KIND_LABELS[kind])
+            ax.scatter([x for x, n in zip(xs, ns) if n >= SMALL_BUCKET],
+                       [y for y, n in zip(ys, ns) if n >= SMALL_BUCKET],
+                       color=color, s=22, zorder=3)
+            ax.scatter([x for x, n in zip(xs, ns) if n < SMALL_BUCKET],
+                       [y for y, n in zip(ys, ns) if n < SMALL_BUCKET],
+                       facecolor="white", edgecolor=color, linewidth=1.3, s=22, zorder=3)
+            if mode == "localize":
+                ax.plot(lens, [seq_chance(task, l) for l in lens], color=color,
+                        linestyle="--", linewidth=1, alpha=0.6)
+            print(f"{task:<17}" + " ".join(f"{x}:{n}" for x, n in zip(xs, ns)))
+        if mode == "detect":
+            ax.axhline(50, color=CHANCE_COLOR, linestyle="--", linewidth=1)
+        ax.axvline(8.5, color="#bbbbbb", linestyle=":", linewidth=1)
+        ax.set_title(mode.capitalize(), fontsize=12)
+        ax.set_ylabel("Accuracy (%)", fontsize=11)
+        ax.set_xticks(lens[::2])
+        ax.tick_params(labelsize=10)
+        ax.set_ylim(0, 105)
+        ax.grid(axis="y", linewidth=0.4, alpha=0.5)
+        ax.spines[["top", "right"]].set_visible(False)
+    axes[1].set_xlabel("Sequence length", fontsize=11)
+
+    handles, labels = axes[0].get_legend_handles_labels()
+    handles.append(plt.Line2D([0], [0], color=CHANCE_COLOR, linestyle="--", linewidth=1))
+    labels.append("Chance")
+    handles.append(plt.Line2D([0], [0], marker="o", color="#777777", markerfacecolor="white",
+                              linestyle="none", markersize=5))
+    labels.append(f"n < {SMALL_BUCKET}")
+    fig.legend(handles, labels, loc="lower center", ncol=4, fontsize=10, frameon=False,
+               bbox_to_anchor=(0.5, -0.02))
+    fig.tight_layout(rect=[0, 0.05, 1, 1])
+
+    out = os.path.join(BASE, "figures", f"craft_combined_by_length{suffix}.png")
+    fig.savefig(out, dpi=200, bbox_inches="tight")
+    fig.savefig(out.replace(".png", ".pdf"), bbox_inches="tight")
+    plt.close(fig)
+    print(f"→ {out}")
 
 
 DEFAULT_MODELS = {
@@ -242,6 +314,12 @@ def _auto_discover() -> list[str]:
 if __name__ == "__main__":
     if len(sys.argv) > 1:
         dirs = [a if os.path.isabs(a) else os.path.join(BASE, a) for a in sys.argv[1:]]
+        # explicit model subset → separate file, so the default figure is not overwritten
+        suffix = "_" + "_".join(os.path.basename(d.rstrip("/")) for d in dirs)
     else:
         dirs = _auto_discover()
-    main(dirs)
+        suffix = ""
+    if len(dirs) == 1:
+        plot_compact(dirs[0], suffix)
+    else:
+        main(dirs, suffix)

@@ -1,0 +1,9 @@
+condition,baseline,clevrer,craft,drive-lm,mtl-aqa,n_clevrer,n_craft,n_drive-lm,n_mtl-aqa
+Prompt B,Prompt A (pod),-3.2,0.4,1.0,-25.7,500,500,500,338
+Prompt C,Prompt A (pod),0.2,-0.4,3.8,-9.8,500,500,500,338
+Prompt D,Prompt A (pod),0.0,2.2,2.4,7.1,500,500,500,338
+Prompt E,Prompt A (pod),-1.8,0.4,3.2,-12.4,500,500,500,338
+No scene desc,image-mode full run,6.6,4.4,2.6,17.2,500,500,500,338
+Thinking,Prompt A (pod),-3.0,3.4,1.4,2.7,500,500,500,338
+Few-shot,Prompt A (pod),-3.4,7.0,3.4,8.6,500,500,500,338
+Video mode,image-mode full run,-2.6,-2.2,4.2,10.4,500,500,500,338

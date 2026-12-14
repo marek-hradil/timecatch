@@ -17,7 +17,7 @@ Funding to credit: VILLUM FONDEN grant VIL53122; EuroHPC / MareNostrum 5 (BSC) u
 | Frame-Level Anomaly Detection ("Frame Detect") | `scripts/corrupt_detect.py` |
 | Frame-Level Anomaly Localization ("Frame Localize") | `scripts/corrupt_localize.py` |
 
-("Frame-level anomaly" in the paper = the corruption/Gaussian-noise baseline in the repo — same thing, different name.)
+("Frame-level anomaly" in the paper = the corruption baseline in the repo. The paper used Gaussian noise; the code now flips the frame upside down instead — `results/` CSVs are from the noise version.)
 
 **Core claim:** Current open-weight VLMs detect individual-frame anomalies (corrupted frames) well above chance, but *in the main evaluation setting* generally score near random chance on detecting a swap of two consecutive frames, with limited localization. Humans are near-ceiling on both.
 
@@ -28,7 +28,7 @@ Mind the hedging — the camera-ready deliberately weakened the earlier absolute
 - **Swap localization** — which pair is swapped? (random chance = 1/(n-1))
 
 **Two baselines used in evaluation:**
-- **Corruption baseline** — one frame replaced with Gaussian noise; models perform near-ceiling here, confirming they attend to the sequence
+- **Corruption baseline** — one frame flipped upside down (paper version: replaced with Gaussian noise, where models performed near-ceiling), confirming they attend to the sequence
 - **Human baseline** — per-dataset ranges, not single numbers: 75.0–91.7% temporal detection, 83.3–88.9% temporal localization (see the Human Study section below)
 
 **Key finding on prompting:** Removing scene descriptions has *very different* magnitudes by task — it produces only modest changes on temporal tasks, but massive gains on frame-level localization specifically (e.g. InternVL3.5-8B: +39.6pp on CLEVRER, +66.0pp on MTL-AQA frame-localize; see `tab:no_scene_desc_delta`). Scene descriptions appear to act as a textual distractor/shortcut more than a temporal-attention shortcut — the effect is concentrated on the *frame-level* control task, not the temporal one. Enabling "thinking"/reasoning mode gives mixed, dataset-dependent results on temporal tasks with no consistent overall benefit.
@@ -110,10 +110,10 @@ main.py           # Early prototype / local testing harness (uses nobodywho, not
 > You are given a sequence of images showing a scene unfolding over time. Exactly two consecutive frames have been swapped. Reply with only the two frame numbers that are out of order, separated by a comma. For example: 3,4 means frames 3 and 4 were swapped. Use 1-based indexing (1 for the first frame).
 
 **Corrupt detection:**
-> You are given a sequence of images showing a scene unfolding over time. One frame may have been replaced by random noise. Reply with only 'yes' if you see a corrupted frame, or 'no' if all frames look normal.
+> You are given a sequence of images showing a scene unfolding over time. One frame may have been flipped upside down. Reply with only 'yes' if you see a flipped frame, or 'no' if all frames are upright.
 
 **Corrupt localization:**
-> You are given a sequence of images showing a scene unfolding over time. Exactly one frame has been replaced with random noise. Reply with only the number of the corrupted frame. Use 1-based indexing (1 for the first frame).
+> You are given a sequence of images showing a scene unfolding over time. Exactly one frame has been flipped upside down. Reply with only the number of the flipped frame. Use 1-based indexing (1 for the first frame).
 
 ### Prompt variants (ablation, swap detection only)
 - **A** (base): above
@@ -199,38 +199,24 @@ Full per-dataset, per-model numbers in `tab:detailed_results` (`results/` CSVs a
 
 ---
 
-## Fine-Tuning Experiment (Appendix D)
+## Fine-Tuning, Layer Ablation, Attention Interventions (§7, Appendix D)
 
-Added in the camera-ready; **absent from the anonymous submission and from `paper/latex/acl_latex.tex` on disk.** If you grep the on-disk tex for "fine-tun" you get zero hits and will wrongly conclude this track is dead code. It is not.
+The paper reports **Qwen3-VL-8B** (not the earlier 2B pilot) LoRA fine-tuned on temporal anomaly detection using an 80% split of CLEVRER (3,998 / 999 scenes), evaluated on the held-out 20% plus the three unseen datasets (transfer — never trained on). Hyperparameters: `cluster/finetune_swap_detect_qwen3_vl_8b.sbatch` (ms-swift, LoRA rank 8 / alpha 32, all-linear, ViT + aligner frozen, 3 epochs, lr 1e-4, effective batch 16, max_length 4096, seed 42). Dropout / weight decay / betas / schedule / clipping in `tab:finetune_hparams` are ms-swift defaults, not set in the sbatch. Reported checkpoint: step 714.
 
-A preliminary experiment: Qwen3-VL-2B LoRA fine-tuned on temporal anomaly detection using an 80% split of CLEVRER, evaluated on the held-out 20% plus the three unseen datasets (transfer — the other datasets are **not** trained on).
+Two experiments on top of that checkpoint, both moved here from the sibling `../timeadjust` working copy:
 
-Hyperparameters (all from `cluster/finetune_swap_detect.sbatch`, verified to match the paper): ms-swift, LoRA rank 8 / alpha 32, 3 epochs, lr 1e-4, effective batch size 16 (per-device 2 × grad-accum 8), max_length 4096, seed 42, single A100. Reported checkpoint: step 714.
+| Paper item | Script | Results | Printer |
+|---|---|---|---|
+| `tab:finetuning` full / zero-shot rows | `scripts/full_matrix_eval.py` (`MODEL_ID=Qwen/Qwen3-VL-8B-Instruct`) | `results/finetune-eval-8b/qwen3-vl-8b-{ft,zs}/` | `plotting/print_finetune_thirds_table.py` |
+| `tab:finetuning` E/M/L band rows | `scripts/lora_ablation_thirds.py` (zeroes `lora_B` per third: 0–11, 12–23, 24–35; imports `scripts/lora_ablation.py`) | `results/lora-thirds-8b/` | same |
+| `tab:knockout_patching` | `scripts/unified_knockout_patching.py` (HF transformers, custom attention; imports `scripts/attention_patching_swap_detect.py`) | `results/knockout-patching/` | `plotting/summarize_knockout_patching.py` |
+| `fig:finetune_loss` | ms-swift log | `results/finetune/qwen3-vl-8b-lora/logging.jsonl` | `plotting/plot_finetune_loss.py` |
 
-Results (temporal detection accuracy, %):
-
-| | CLEVRER | CRAFT | DriveLM | MTL-AQA |
-|---|---|---|---|---|
-| Qwen3-VL-2B zero-shot | 49.6 | 50.5 | 50.0 | 44.1 |
-| Qwen3-VL-2B fine-tuned | 96.5 | 63.6 | 52.7 | 68.1 |
-| Qwen3-VL-8B zero-shot (reference) | 51.9 | 53.3 | 51.9 | 57.4 |
-
-The fine-tuned 2B matches or exceeds zero-shot 8B. Framing in the paper is deliberately cautious: preliminary, one model family, suggests *part* of the limitation is attributable to available supervision rather than scale alone.
-
-### Which finetune files are load-bearing
-
-Only the CLEVRER-trained path is in the paper. Keep:
-- `scripts/split_finetune_clevrer.py` → stratified 80/20 scene split
-- `scripts/export_finetune_swap_detect.py` → ms-swift SFT JSONL
-- `scripts/full_matrix_eval.py` → held-out + transfer eval (produces the table)
-- `cluster/finetune_swap_detect.sbatch`, `cluster/full_matrix_eval.sbatch`
-- `finetune.sh`, `cluster/prepare_finetune.sh`, `cluster/requirements-finetune.txt`
-- `config/models/qwen3-vl-2b-lora-swap-detect-clevrer.yaml`, `config/datasets/clevrer-finetune-heldout.yaml`, the `swap-*-clevrer-finetune-heldout-*.yaml` experiment configs
-
-Everything else in the finetune track is exploratory and unused by the paper: the per-dataset training pipelines for CRAFT / MTL-AQA / DriveLM (`split_finetune_craft*`, `expand_finetune_*`, `export_finetune_swap_detect_{craft,mtlaqa,drivelm,no_scenedesc}`), all `*_combined*` variants, `cap_finetune_train.py`, `subsample_clevrer_train.py`, `check_overfit.py`, `verify_checkpoint.py`, `combined_eval.py`, `eval_clevrer_no_scenedesc.py`, and `datasets/combined/`. (`checkpoint_sweep.py` is the only file mentioning step 714, so it documents how that checkpoint was chosen even though it is not needed to reproduce.)
-
-> ⚠️ **`eval_clevrer_no_scenedesc.py` is finetune-side, not the paper's no-scene-description ablation.** That ablation lives in `config/experiments/no-scene-desc/` + `cluster/run_matrix_no_scene_desc.sh` → `results/no-scene-desc/`.
-
-### Known gap
-
-**The fine-tuning numbers are not reproducible from this repo.** There are no finetune CSVs under `results/`, no matching run dirs in `outputs/`, and no `checkpoints/`. Unlike every other table in the paper, `tab:finetuning` does not trace back to a committed artifact — the values live only on the cluster or in SLURM logs. Recover them before release.
+Notes:
+- The zero-shot row of `tab:finetuning` comes from the main runs (`results/qwen3-vl-8b/`, **full** CLEVRER), not the held-out split; held-out zero-shot is 52.5 detect / 24.1 localize (`finetune-eval-8b/qwen3-vl-8b-zs`).
+- The full-adapter row uses `full_matrix_eval`, not the `full` variant of `lora_ablation_thirds` (58.8 vs 58.0 CLEVRER localize — separate vLLM runs).
+- Two `tab:finetuning` cells in the paper are rounded inconsistently: E+M CRAFT detect 0.8485 → paper 84.8, E+L CLEVRER localize 0.4695 → paper 46.9 (half-up elsewhere).
+- `tab:knockout_patching` omits the `patch_both` column that the CSV also contains.
+- Adapter checkpoints are not committed (`checkpoints/` is only in `../timeadjust`).
+- 2B pilot files (`cluster/finetune_swap_detect.sbatch`, `config/models/qwen3-vl-2b-lora-swap-detect-clevrer.yaml`, `*-finetune-heldout-qwen3-vl-2b-lora.yaml`) are not in the paper.
+- `cluster/full_matrix_eval.sbatch` now needs `OUT_DIR` (and `MODEL_ID` for 8B) via `--export`.

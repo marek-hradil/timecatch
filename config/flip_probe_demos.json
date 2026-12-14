@@ -1,0 +1,154 @@
+{
+ "clevrer": [
+  {
+   "scene": "scene_12607",
+   "path": "datasets/CLEVRER/scenes/scene_12607/7.jpg",
+   "lpips": 0.637,
+   "flipped": false
+  },
+  {
+   "scene": "scene_10991",
+   "path": "datasets/CLEVRER/scenes/scene_10991/0.jpg",
+   "lpips": 0.555,
+   "flipped": false
+  },
+  {
+   "scene": "scene_12319",
+   "path": "datasets/CLEVRER/scenes/scene_12319/7.jpg",
+   "lpips": 0.506,
+   "flipped": true
+  },
+  {
+   "scene": "scene_11344",
+   "path": "datasets/CLEVRER/scenes/scene_11344/7.jpg",
+   "lpips": 0.558,
+   "flipped": true
+  },
+  {
+   "scene": "scene_12767",
+   "path": "datasets/CLEVRER/scenes/scene_12767/6.jpg",
+   "lpips": 0.517,
+   "flipped": true
+  },
+  {
+   "scene": "scene_11908",
+   "path": "datasets/CLEVRER/scenes/scene_11908/5.jpg",
+   "lpips": 0.564,
+   "flipped": false
+  }
+ ],
+ "craft": [
+  {
+   "scene": "scene_7_003168",
+   "path": "datasets/CRAFT/scenes/scene_7_003168/5.jpg",
+   "lpips": 0.545,
+   "flipped": false
+  },
+  {
+   "scene": "scene_11_005041",
+   "path": "datasets/CRAFT/scenes/scene_11_005041/3.jpg",
+   "lpips": 0.517,
+   "flipped": false
+  },
+  {
+   "scene": "scene_19_009113",
+   "path": "datasets/CRAFT/scenes/scene_19_009113/3.jpg",
+   "lpips": 0.547,
+   "flipped": true
+  },
+  {
+   "scene": "scene_5_002355",
+   "path": "datasets/CRAFT/scenes/scene_5_002355/0.jpg",
+   "lpips": 0.577,
+   "flipped": true
+  },
+  {
+   "scene": "scene_3_001228",
+   "path": "datasets/CRAFT/scenes/scene_3_001228/2.jpg",
+   "lpips": 0.601,
+   "flipped": true
+  },
+  {
+   "scene": "scene_1_000389",
+   "path": "datasets/CRAFT/scenes/scene_1_000389/7.jpg",
+   "lpips": 0.587,
+   "flipped": false
+  }
+ ],
+ "mtl-aqa": [
+  {
+   "scene": "scene_07_26",
+   "path": "datasets/MTL-AQA/scenes/scene_07_26/0.jpg",
+   "lpips": 0.643,
+   "flipped": false
+  },
+  {
+   "scene": "scene_17_126",
+   "path": "datasets/MTL-AQA/scenes/scene_17_126/1.jpg",
+   "lpips": 0.591,
+   "flipped": false
+  },
+  {
+   "scene": "scene_06_06",
+   "path": "datasets/MTL-AQA/scenes/scene_06_06/2.jpg",
+   "lpips": 0.66,
+   "flipped": true
+  },
+  {
+   "scene": "scene_17_124",
+   "path": "datasets/MTL-AQA/scenes/scene_17_124/0.jpg",
+   "lpips": 0.563,
+   "flipped": true
+  },
+  {
+   "scene": "scene_17_169",
+   "path": "datasets/MTL-AQA/scenes/scene_17_169/1.jpg",
+   "lpips": 0.505,
+   "flipped": true
+  },
+  {
+   "scene": "scene_18_12",
+   "path": "datasets/MTL-AQA/scenes/scene_18_12/2.jpg",
+   "lpips": 0.593,
+   "flipped": false
+  }
+ ],
+ "drive-lm": [
+  {
+   "scene": "scene_153",
+   "path": "datasets/drive_lm/scenes/scene_153/5.jpg",
+   "lpips": 0.667,
+   "flipped": false
+  },
+  {
+   "scene": "scene_689",
+   "path": "datasets/drive_lm/scenes/scene_689/2.jpg",
+   "lpips": 0.59,
+   "flipped": false
+  },
+  {
+   "scene": "scene_6",
+   "path": "datasets/drive_lm/scenes/scene_6/4.jpg",
+   "lpips": 0.566,
+   "flipped": true
+  },
+  {
+   "scene": "scene_261",
+   "path": "datasets/drive_lm/scenes/scene_261/4.jpg",
+   "lpips": 0.642,
+   "flipped": true
+  },
+  {
+   "scene": "scene_124",
+   "path": "datasets/drive_lm/scenes/scene_124/0.jpg",
+   "lpips": 0.638,
+   "flipped": true
+  },
+  {
+   "scene": "scene_442",
+   "path": "datasets/drive_lm/scenes/scene_442/3.jpg",
+   "lpips": 0.594,
+   "flipped": false
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+variant,task,dataset,accuracy,yes_rate,n
+full,detect,clevrer-heldout,0.9890,0.4895,999
+full,localize,clevrer-heldout,0.5876,,999
+none,detect,clevrer-heldout,0.5365,0.1712,999
+none,localize,clevrer-heldout,0.2352,,999
+only-L0-11,detect,clevrer-heldout,0.7698,0.3263,999
+only-L0-11,localize,clevrer-heldout,0.5415,,999
+only-L12-23,detect,clevrer-heldout,0.9059,0.4064,999
+only-L12-23,localize,clevrer-heldout,0.5385,,999
+only-L24-35,detect,clevrer-heldout,0.5165,0.0651,999
+only-L24-35,localize,clevrer-heldout,0.2362,,999
+without-L0-11,detect,clevrer-heldout,0.9029,0.4034,999
+without-L0-11,localize,clevrer-heldout,0.5345,,999
+without-L12-23,detect,clevrer-heldout,0.6937,0.2002,999
+without-L12-23,localize,clevrer-heldout,0.4695,,999
+without-L24-35,detect,clevrer-heldout,0.9890,0.4935,999
+without-L24-35,localize,clevrer-heldout,0.6006,,999

@@ -1,0 +1,9 @@
+eval,dataset,accuracy,yes_rate,n
+own_heldout_detect,clevrer-heldout,0.9890,0.4915,999
+own_heldout_localize,clevrer-heldout,0.5796,,999
+transfer_detect,craft,0.8450,0.3834,858
+transfer_localize,craft,0.4709,,858
+transfer_detect,drive-lm,0.6753,0.2098,696
+transfer_localize,drive-lm,0.2701,,696
+transfer_detect,mtl-aqa,0.7544,0.2988,338
+transfer_localize,mtl-aqa,0.4734,,338

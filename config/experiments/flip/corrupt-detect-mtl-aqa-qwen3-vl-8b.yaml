@@ -1,0 +1,15 @@
+model: qwen3-vl-8b
+dataset: mtl-aqa
+seed: 42
+script: corrupt_detect
+n: 100
+batch_size: 64
+out_dir: outputs-flip
+
+slurm:
+  partition: qgpu_exp
+  time: "01:00:00"
+  gpus: 1
+
+system_prompt: >
+  You are given a sequence of images showing a scene unfolding over time. One frame may have been flipped upside down. Reply with only 'yes' if you see a flipped frame, or 'no' if all frames are upright.

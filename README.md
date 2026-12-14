@@ -206,7 +206,9 @@ All figures are regenerated from the CSVs in `results/`:
 | `tab:dataset_stats` — stats before/after filtering (App. B) | `scripts/print_dataset_stats_table.py` |
 | `fig:lpips-filtering` — LPIPS distributions (App. B) | *generator not currently in repo* |
 | `fig:annotation-interface` / `-viewer` — UI screenshots (App. C) | manual screenshots of `annotation-tool/` |
-| `tab:finetuning` — fine-tuning results (App. D) | *not currently reproducible from `results/` — see below* |
+| `tab:finetuning` — LoRA fine-tuning, per-third adapter ablation | `plotting/print_finetune_thirds_table.py` |
+| `tab:knockout_patching` — attention knockout / patching | `plotting/summarize_knockout_patching.py` |
+| `fig:finetune_loss` — LoRA training loss | `plotting/plot_finetune_loss.py` |
 | `tab:no_scene_desc_delta` — no-scene-desc deltas (App. D) | `plotting/print_no_scene_desc_delta_table.py` |
 | `fig:lpips-bins` — LPIPS bins, all models (App. D) | `plotting/plot_lpips_bins.py` |
 | `fig:localize-heatmap` — confusion matrices, all models (App. D) | `plotting/plot_localize_heatmap.py` |
@@ -263,30 +265,46 @@ the frame-level control tasks. On the shared subset no evaluated VLM exceeds 70%
 detection or 50% temporal localization on any dataset — the gap holds dataset by dataset,
 not just on average.
 
-## Fine-tuning experiment (Appendix D)
+## Fine-tuning, layer ablation and attention interventions
 
-A preliminary experiment asks whether the limitation can be mitigated with targeted
-supervision. Qwen3-VL-2B is LoRA fine-tuned on temporal anomaly detection using an 80%
-split of CLEVRER and evaluated on the held-out 20% plus the three unseen datasets.
+Qwen3-VL-8B is LoRA fine-tuned on temporal anomaly detection using an 80% split of
+CLEVRER (3,998 train / 999 held-out scenes, stratified by sequence length) and evaluated
+on the held-out 20% plus the three unseen datasets.
 
 Training uses [ms-swift](https://github.com/modelscope/ms-swift): 3 epochs, learning rate
 1e-4, effective batch size 16 (2 × 8 gradient accumulation), max sequence length 4096,
-LoRA rank 8 / alpha 32, seed 42, single A100. The reported checkpoint is step 714.
+LoRA rank 8 / alpha 32 on all linear LLM modules (vision tower and aligner frozen), seed
+42. The reported checkpoint is step 714.
 
 ```bash
 python3 scripts/split_finetune_clevrer.py          # stratified 80/20 scene split
 python3 scripts/export_finetune_swap_detect.py     # -> ms-swift SFT JSONL
-./finetune.sh datasets/CLEVRER                     # build wheels, rsync, sbatch
-python3 scripts/full_matrix_eval.py <lora_path> clevrer
+./finetune.sh datasets/CLEVRER cluster/finetune_swap_detect_qwen3_vl_8b.sbatch
+
+# held-out + transfer eval, fine-tuned and zero-shot (tab:finetuning, full and none rows)
+MODEL_ID=Qwen/Qwen3-VL-8B-Instruct python3 scripts/full_matrix_eval.py <checkpoint-714> clevrer results/finetune-eval-8b/qwen3-vl-8b-ft
+MODEL_ID=Qwen/Qwen3-VL-8B-Instruct python3 scripts/full_matrix_eval.py none            clevrer results/finetune-eval-8b/qwen3-vl-8b-zs
+
+# adapter kept/zeroed per third of the decoder (tab:finetuning, band rows)
+python3 scripts/lora_ablation_thirds.py <checkpoint-714> results/lora-thirds-8b 36 clevrer
+python3 scripts/lora_ablation_thirds.py <checkpoint-714> results/lora-thirds-8b 36 transfer --bands-only
+python3 plotting/print_finetune_thirds_table.py
+
+# attention knockout (fine-tuned) and patching (ft -> zero-shot), 200 held-out scenes
+python3 scripts/unified_knockout_patching.py --adapter <checkpoint-714> \
+    --out results/knockout-patching/unified_knockout_patching_clevrer.csv
+python3 plotting/summarize_knockout_patching.py
 ```
 
-The cluster job is `cluster/finetune_swap_detect.sbatch`; evaluation configs are the
-`*-finetune-heldout-*.yaml` files in `config/experiments/` and `config/datasets/`.
+`scripts/lora_ablation_thirds.py` imports `write_variant` from `scripts/lora_ablation.py`;
+`scripts/unified_knockout_patching.py` imports its encoding and attention hooks from
+`scripts/attention_patching_swap_detect.py`. The knockout/patching script runs in plain
+`transformers` (no vLLM). The zero-shot row of `tab:finetuning` is taken from the main
+runs in `results/qwen3-vl-8b/` (full CLEVRER, not the held-out split). The adapter
+checkpoint itself is not committed.
 
-Fine-tuning improves held-out CLEVRER detection to 96.5% and transfers to the unseen
-datasets (CRAFT 63.6%, DriveLM 52.7%, MTL-AQA 68.1%), with the fine-tuned 2B model
-matching or exceeding zero-shot Qwen3-VL-8B. These results are preliminary and limited to
-one model family; a controlled study across scales and families is left to future work.
+The earlier Qwen3-VL-2B pilot (`cluster/finetune_swap_detect.sbatch`,
+`config/models/qwen3-vl-2b-lora-swap-detect-clevrer.yaml`) is not reported in the paper.
 
 ## Repository structure
 

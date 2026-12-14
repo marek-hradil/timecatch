@@ -2,7 +2,9 @@
 # Runs scripts/full_matrix_eval.py for one trained checkpoint: own held-out
 # swap-detect, own held-out swap-localize, transfer to the other 3 datasets.
 # Uses the vLLM eval venv (.venv), not .venv-finetune.
-# LORA_PATH and HOME_DATASET must be passed via --export.
+# LORA_PATH (or "none" for the zero-shot base model), HOME_DATASET and OUT_DIR
+# must be passed via --export. MODEL_ID selects the base model (default
+# Qwen/Qwen3-VL-2B-Instruct; the paper's run uses Qwen/Qwen3-VL-8B-Instruct).
 
 set -euo pipefail
 cd "$REMOTE_DIR"
@@ -35,8 +37,11 @@ export HF_HOME="$HF_CACHE"
 export TRANSFORMERS_OFFLINE=1
 export HF_HUB_OFFLINE=1
 
+export MODEL_ID="${MODEL_ID:-Qwen/Qwen3-VL-2B-Instruct}"
+mkdir -p "$OUT_DIR"
+
 if [ -n "${HELDOUT_MANIFEST:-}" ]; then
-  srun python scripts/full_matrix_eval.py "$LORA_PATH" "$HOME_DATASET" "$HELDOUT_MANIFEST"
+  srun python scripts/full_matrix_eval.py "$LORA_PATH" "$HOME_DATASET" "$OUT_DIR" "$HELDOUT_MANIFEST"
 else
-  srun python scripts/full_matrix_eval.py "$LORA_PATH" "$HOME_DATASET"
+  srun python scripts/full_matrix_eval.py "$LORA_PATH" "$HOME_DATASET" "$OUT_DIR"
 fi

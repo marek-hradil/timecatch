@@ -1,0 +1,17 @@
+model: qwen3-vl-8b
+dataset: craft
+seed: 42
+script: corrupt_detect
+corruption: shuffle
+grid: 4
+n: 100
+batch_size: 64
+out_dir: outputs-shuffle
+
+slurm:
+  partition: qgpu_exp
+  time: "01:00:00"
+  gpus: 1
+
+system_prompt: >
+  You are given a sequence of images showing a scene unfolding over time. One frame may have been scrambled: cut into tiles that were rearranged. Reply with only 'yes' if you see a scrambled frame, or 'no' if all frames are intact.

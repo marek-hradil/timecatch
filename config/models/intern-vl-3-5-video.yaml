@@ -1,0 +1,6 @@
+name: intern-vl-3-5-video
+path: OpenGVLab/InternVL3_5-8B
+tensor_parallel_size: 1
+enforce_eager: true
+# vLLM video path: one 448x448 tile per frame (aspect ratio not preserved), "FrameN:" labels.
+video_mode: true

@@ -1,0 +1,21 @@
+model: qwen3-vl-8b
+dataset: drive-lm
+seed: 42
+# First 500 scenarios of the full-run order (338 = all of MTL-AQA): same scenes
+# and ground truth as rows 1-500 of results/qwen3-vl-8b/swap_detect_<ds>.csv,
+# results/<model>/no-scene-desc/ and results/video-subset/.
+limit: 500
+out_dir: outputs-ablation-subset
+script: scripts/swap_detect
+batch_size: 64
+
+slurm:
+  qos: acc_ehpc
+  time: "01:00:00"
+  gpus: 1
+  cpus_per_gpu: 20
+
+system_prompt: >
+  You are given a sequence of images showing a scene unfolding over time. The frames should appear in a natural temporal order, but two consecutive frames may have been swapped. Reply with only 'yes' if you detect a swap, or 'no' if the order looks correct.
+
+exp_suffix: prompt-a

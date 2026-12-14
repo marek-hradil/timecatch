@@ -1,0 +1,21 @@
+model: qwen3-vl-8b
+dataset: craft
+seed: 42
+script: corrupt_detect
+batch_size: 64
+# Frame-level anomaly = one frame replaced by a random frame from another dataset
+# (resized to the replaced frame's size). The donor dataset is drawn per scene and
+# named in the prompt ({donor} -> its description below), so the anomalous frame can
+# be spotted on its own, without comparing frames. Clean detect items name a donor too.
+# Donor frames come from the first `donor_limit` scenes of each donor dataset.
+corruption: foreign
+donor_datasets:
+  clevrer: "a computer-rendered image of simple 3D objects (cubes, spheres, cylinders) on a plain grey floor"
+  drive-lm: "a photo taken from a car's front camera, showing a road and traffic"
+  mtl-aqa: "a photo of a diver at a competitive diving event"
+donor_limit: 500
+limit: 100
+out_dir: outputs-foreign-named-subset
+
+system_prompt: >
+  You are given a sequence of images showing a scene unfolding over time. One frame may have been replaced with {donor}. Reply with only 'yes' if you see such a frame, or 'no' if there is none.

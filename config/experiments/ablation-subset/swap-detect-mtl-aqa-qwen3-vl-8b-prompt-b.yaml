@@ -1,0 +1,21 @@
+model: qwen3-vl-8b
+dataset: mtl-aqa
+seed: 42
+# First 500 scenarios of the full-run order (338 = all of MTL-AQA): same scenes
+# and ground truth as rows 1-500 of results/qwen3-vl-8b/swap_detect_<ds>.csv,
+# results/<model>/no-scene-desc/ and results/video-subset/.
+limit: 500
+out_dir: outputs-ablation-subset
+script: scripts/swap_detect
+batch_size: 64
+
+slurm:
+  qos: acc_ehpc
+  time: "01:00:00"
+  gpus: 1
+  cpus_per_gpu: 20
+
+system_prompt: >
+  You are given a sequence of images showing a scene unfolding over time. Does the sequence appear to be in the correct temporal order, with no frames swapped? Reply with only 'yes' if the order is correct, or 'no' if something looks wrong.
+
+exp_suffix: prompt-b

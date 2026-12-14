@@ -1,0 +1,9 @@
+name: gemma-4-e4b-video
+path: google/gemma-4-E4B-it
+tensor_parallel_size: 1
+# vLLM video path: frames as images at 70 soft tokens each (vs 280 in image mode),
+# each prefixed with an mm:ss timestamp (00:00, 00:01, ...).
+video_mode: true
+# Env note (RunPod run, 2026-11-30): with vLLM 0.19.1, transformers >= 5.14 raises
+# AmbiguousGlobalPerLayerAttributeError on Gemma-4's config (head_dim). Gemma ran with
+# transformers 5.13.1 + tokenizers 0.22.2; all other video models ran with transformers 5.17.0.

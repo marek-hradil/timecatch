@@ -65,6 +65,13 @@ SIGNAL_CONDITIONS = {
                                    f"swap_detect_{ds}_qwen3-vl-8b-thinking_thinking.csv")
                   for ds in DATASETS},
     },
+    # Two in-context examples per query (one swapped, one in order, from two
+    # other scenes of the same dataset), as earlier chat turns.
+    "Few-shot (2)": {
+        "color": "#c2417a", "marker": "P", "size": 90, "zorder": 5,
+        "paths": {ds: os.path.join(BASE, "results", "few-shot",
+                                   f"swap_detect_{ds}.csv") for ds in DATASETS},
+    },
 }
 
 # Compute deltas relative to Prompt A (same subset scenarios)

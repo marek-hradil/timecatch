@@ -1,0 +1,15 @@
+=== 14:07:39 START corrupt-localize-mtl-aqa
+=== 14:11:01 OK corrupt-localize-mtl-aqa
+=== 14:11:01 START corrupt-detect-craft
+=== 14:12:14 OK corrupt-detect-craft
+=== 14:12:14 START corrupt-localize-craft
+=== 14:13:18 OK corrupt-localize-craft
+=== 14:13:18 START corrupt-detect-drive-lm
+=== 14:18:54 OK corrupt-detect-drive-lm
+=== 14:18:54 START corrupt-localize-drive-lm
+=== 14:24:22 OK corrupt-localize-drive-lm
+=== 14:24:22 START corrupt-detect-clevrer
+=== 14:25:37 OK corrupt-detect-clevrer
+=== 14:25:37 START corrupt-localize-clevrer
+=== 14:26:51 OK corrupt-localize-clevrer
+ALL_DONE

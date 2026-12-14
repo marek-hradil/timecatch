@@ -1,0 +1,572 @@
+INFO 11-30 14:36:02 [arg_utils.py:665] HF_HUB_OFFLINE is True, replace model_id [google/gemma-4-E4B-it] to model_path [/workspace/hf/hub/models--google--gemma-4-E4B-it/snapshots/4ecc2ba63bcac23ba4a767fc87025b1450f84c9c]
+INFO 11-30 14:36:02 [utils.py:233] non-default args: {'trust_remote_code': True, 'max_model_len': 32768, 'disable_log_stats': True, 'limit_mm_per_prompt': {'image': 0, 'video': 1, 'audio': 0}, 'model': '/workspace/hf/hub/models--google--gemma-4-E4B-it/snapshots/4ecc2ba63bcac23ba4a767fc87025b1450f84c9c'}
+WARNING 11-30 14:36:02 [arg_utils.py:1390] The global random seed is set to 0. Since VLLM_ENABLE_V1_MULTIPROCESSING is set to False, this may affect the random state of the Python process that launched vLLM.
+INFO 11-30 14:36:03 [model.py:549] Resolved architecture: Gemma4ForConditionalGeneration
+INFO 11-30 14:36:03 [model.py:1678] Using max model len 32768
+INFO 11-30 14:36:03 [scheduler.py:238] Chunked prefill is enabled with max_num_batched_tokens=8192.
+INFO 11-30 14:36:03 [config.py:104] Gemma4 model has heterogeneous head dimensions (head_dim=256, global_head_dim=512). Forcing TRITON_ATTN backend to prevent mixed-backend numerical divergence.
+INFO 11-30 14:36:03 [vllm.py:790] Asynchronous scheduling is enabled.
+INFO 11-30 14:36:42 [core.py:105] Initializing a V1 LLM engine (v0.19.1) with config: model='/workspace/hf/hub/models--google--gemma-4-E4B-it/snapshots/4ecc2ba63bcac23ba4a767fc87025b1450f84c9c', speculative_config=None, tokenizer='/workspace/hf/hub/models--google--gemma-4-E4B-it/snapshots/4ecc2ba63bcac23ba4a767fc87025b1450f84c9c', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=True, dtype=torch.bfloat16, max_seq_len=32768, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, enforce_eager=False, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False), seed=0, served_model_name=/workspace/hf/hub/models--google--gemma-4-E4B-it/snapshots/4ecc2ba63bcac23ba4a767fc87025b1450f84c9c, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'splitting_ops': ['vllm::unified_attention', 'vllm::unified_attention_with_output', 'vllm::unified_mla_attention', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::linear_attention', 'vllm::plamo2_mamba_mixer', 'vllm::gdn_attention_core', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::kda_attention', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_images_per_batch': 0, 'compile_sizes': [], 'compile_ranges_endpoints': [8192], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'size_asserts': False, 'alignment_asserts': False, 'scalar_asserts': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'enable_sp': False, 'fuse_gemm_comms': False, 'fuse_allreduce_rms': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': True, 'static_all_moe_layers': []}
+INFO 11-30 14:36:43 [parallel_state.py:1400] world_size=1 rank=0 local_rank=0 distributed_init_method=tcp://172.25.0.2:60835 backend=nccl
+INFO 11-30 14:36:43 [parallel_state.py:1716] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, EP rank N/A, EPLB rank N/A
+INFO 11-30 14:36:44 [gpu_model_runner.py:4735] Starting to load model /workspace/hf/hub/models--google--gemma-4-E4B-it/snapshots/4ecc2ba63bcac23ba4a767fc87025b1450f84c9c...
+INFO 11-30 14:36:45 [cuda.py:274] Using AttentionBackendEnum.TRITON_ATTN backend.
+INFO 11-30 14:36:45 [cuda.py:274] Using AttentionBackendEnum.TRITON_ATTN backend.
+/workspace/venv/lib/python3.12/site-packages/flashinfer/gemm/kernels/grouped_gemm_masked_blackwell.py:2059: DSLDeprecationWarning: tcgen05.OperandMajorMode is deprecated, use cute.nvgpu.OperandMajorMode instead
+  a_major_mode: tcgen05.OperandMajorMode,
+/workspace/venv/lib/python3.12/site-packages/flashinfer/gemm/kernels/grouped_gemm_masked_blackwell.py:2061: DSLDeprecationWarning: tcgen05.OperandMajorMode is deprecated, use cute.nvgpu.OperandMajorMode instead
+  b_major_mode: tcgen05.OperandMajorMode,
+/workspace/venv/lib/python3.12/site-packages/flashinfer/gemm/kernels/grouped_gemm_masked_blackwell.py:2064: DSLDeprecationWarning: cutlass.utils.LayoutEnum is deprecated; use cutlass.tensor_utils.LayoutEnum instead. It will be removed in a future release.
+  c_layout: utils.LayoutEnum,
+/workspace/venv/lib/python3.12/site-packages/flashinfer/fused_moe/cute_dsl/blackwell/blockscaled_contiguous_grouped_gemm.py:1920: DSLDeprecationWarning: cutlass.utils.LayoutEnum is deprecated; use cutlass.tensor_utils.LayoutEnum instead. It will be removed in a future release.
+  c_layout: utils.LayoutEnum,
+/workspace/venv/lib/python3.12/site-packages/flashinfer/fused_moe/cute_dsl/blackwell/blockscaled_contiguous_grouped_gemm_swiglu_fusion.py:2269: DSLDeprecationWarning: cutlass.utils.LayoutEnum is deprecated; use cutlass.tensor_utils.LayoutEnum instead. It will be removed in a future release.
+  c_layout: utils.LayoutEnum,
+/workspace/venv/lib/python3.12/site-packages/flashinfer/fused_moe/cute_dsl/blackwell/blockscaled_contiguous_gather_grouped_gemm_swiglu_fusion.py:3028: DSLDeprecationWarning: cutlass.utils.LayoutEnum is deprecated; use cutlass.tensor_utils.LayoutEnum instead. It will be removed in a future release.
+  c_layout: utils.LayoutEnum,
+<frozen importlib._bootstrap_external>:1297: FutureWarning: The cuda.cudart module is deprecated and will be removed in a future release, please switch to use the cuda.bindings.runtime module instead.
+<frozen importlib._bootstrap_external>:1297: FutureWarning: The cuda.nvrtc module is deprecated and will be removed in a future release, please switch to use the cuda.bindings.nvrtc module instead.
+Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:02<00:00,  2.46s/it]
+Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:02<00:00,  2.46s/it]
+
+INFO 11-30 14:36:51 [default_loader.py:384] Loading weights took 2.97 seconds
+INFO 11-30 14:36:52 [gpu_model_runner.py:4820] Model loading took 14.7 GiB memory and 6.469655 seconds
+INFO 11-30 14:36:52 [gpu_model_runner.py:5753] Encoder cache will be initialized with a budget of 8192 tokens, and profiled with 3 video items of the maximum feature size.
+INFO 11-30 14:37:33 [backends.py:1051] Using cache directory: /root/.cache/vllm/torch_compile_cache/3008e58a1a/rank_0_0/backbone for vLLM's torch.compile
+INFO 11-30 14:37:33 [backends.py:1111] Dynamo bytecode transform time: 8.19 s
+INFO 11-30 14:37:36 [backends.py:285] Directly load the compiled graph(s) for compile range (1, 8192) from the cache, took 2.213 s
+INFO 11-30 14:37:36 [decorators.py:305] Directly load AOT compilation from path /root/.cache/vllm/torch_compile_cache/torch_aot_compile/29a4ba6da71a195fa1840406fc56085b55345c57cb08aaae68c0c0d681a52204/rank_0_0/model
+INFO 11-30 14:37:36 [monitor.py:48] torch.compile took 11.01 s in total
+INFO 11-30 14:37:37 [monitor.py:76] Initial profiling/warmup run took 1.14 s
+INFO 11-30 14:37:37 [kv_cache_utils.py:829] Overriding num_gpu_blocks=0 with num_gpu_blocks_override=512
+INFO 11-30 14:37:38 [gpu_model_runner.py:5876] Profiling CUDA graph memory: PIECEWISE=51 (largest=512), FULL=35 (largest=256)
+INFO 11-30 14:37:39 [gpu_model_runner.py:5955] Estimated CUDA graph memory: 0.79 GiB total
+INFO 11-30 14:37:40 [gpu_worker.py:436] Available KV cache memory: 55.34 GiB
+INFO 11-30 14:37:40 [gpu_worker.py:470] In v0.19, CUDA graph memory profiling will be enabled by default (VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=1), which more accurately accounts for CUDA graph memory during KV cache allocation. To try it now, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=1 and increase --gpu-memory-utilization from 0.9000 to 0.9099 to maintain the same effective KV cache size.
+INFO 11-30 14:37:40 [kv_cache_utils.py:1319] GPU KV cache size: 604,432 tokens
+INFO 11-30 14:37:40 [kv_cache_utils.py:1324] Maximum concurrency for 32,768 tokens per request: 66.41x
+Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   0%|          | 0/51 [00:00<?, ?it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   4%|▍         | 2/51 [00:00<00:03, 16.14it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):   8%|▊         | 4/51 [00:00<00:02, 17.17it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  12%|█▏        | 6/51 [00:00<00:02, 17.70it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  16%|█▌        | 8/51 [00:00<00:02, 16.70it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  20%|█▉        | 10/51 [00:00<00:02, 17.51it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  24%|██▎       | 12/51 [00:00<00:02, 18.14it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  27%|██▋       | 14/51 [00:00<00:02, 18.45it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  31%|███▏      | 16/51 [00:00<00:01, 18.13it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  35%|███▌      | 18/51 [00:01<00:01, 17.94it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  39%|███▉      | 20/51 [00:01<00:01, 18.40it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  43%|████▎     | 22/51 [00:01<00:01, 18.49it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  47%|████▋     | 24/51 [00:01<00:01, 17.27it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  51%|█████     | 26/51 [00:01<00:01, 16.70it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  55%|█████▍    | 28/51 [00:01<00:01, 17.09it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  59%|█████▉    | 30/51 [00:01<00:01, 16.76it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  63%|██████▎   | 32/51 [00:01<00:01, 16.14it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  67%|██████▋   | 34/51 [00:01<00:01, 16.67it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  71%|███████   | 36/51 [00:02<00:00, 17.30it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  75%|███████▍  | 38/51 [00:02<00:00, 17.65it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  78%|███████▊  | 40/51 [00:02<00:00, 17.47it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  82%|████████▏ | 42/51 [00:02<00:00, 17.59it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  86%|████████▋ | 44/51 [00:02<00:00, 18.23it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  90%|█████████ | 46/51 [00:02<00:00, 18.55it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  94%|█████████▍| 48/51 [00:02<00:00, 18.50it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE):  98%|█████████▊| 50/51 [00:02<00:00, 17.81it/s]Capturing CUDA graphs (mixed prefill-decode, PIECEWISE): 100%|██████████| 51/51 [00:02<00:00, 17.50it/s]
+Capturing CUDA graphs (decode, FULL):   0%|          | 0/35 [00:00<?, ?it/s]Capturing CUDA graphs (decode, FULL):   9%|▊         | 3/35 [00:00<00:01, 20.56it/s]Capturing CUDA graphs (decode, FULL):  17%|█▋        | 6/35 [00:00<00:01, 18.46it/s]Capturing CUDA graphs (decode, FULL):  23%|██▎       | 8/35 [00:00<00:01, 18.40it/s]Capturing CUDA graphs (decode, FULL):  29%|██▊       | 10/35 [00:00<00:01, 18.90it/s]Capturing CUDA graphs (decode, FULL):  37%|███▋      | 13/35 [00:00<00:01, 19.44it/s]Capturing CUDA graphs (decode, FULL):  43%|████▎     | 15/35 [00:00<00:01, 18.03it/s]Capturing CUDA graphs (decode, FULL):  49%|████▊     | 17/35 [00:00<00:01, 16.83it/s]Capturing CUDA graphs (decode, FULL):  57%|█████▋    | 20/35 [00:01<00:00, 18.07it/s]Capturing CUDA graphs (decode, FULL):  63%|██████▎   | 22/35 [00:01<00:00, 18.39it/s]Capturing CUDA graphs (decode, FULL):  69%|██████▊   | 24/35 [00:01<00:00, 18.50it/s]Capturing CUDA graphs (decode, FULL):  74%|███████▍  | 26/35 [00:01<00:00, 17.40it/s]Capturing CUDA graphs (decode, FULL):  80%|████████  | 28/35 [00:01<00:00, 17.89it/s]Capturing CUDA graphs (decode, FULL):  86%|████████▌ | 30/35 [00:01<00:00, 18.26it/s]Capturing CUDA graphs (decode, FULL):  91%|█████████▏| 32/35 [00:01<00:00, 18.24it/s]Capturing CUDA graphs (decode, FULL):  97%|█████████▋| 34/35 [00:01<00:00, 18.28it/s]Capturing CUDA graphs (decode, FULL): 100%|██████████| 35/35 [00:01<00:00, 18.20it/s]
+INFO 11-30 14:37:45 [gpu_model_runner.py:6046] Graph capturing finished in 6 secs, took 0.71 GiB
+INFO 11-30 14:37:45 [gpu_worker.py:597] CUDA graph pool memory: 0.71 GiB (actual), 0.79 GiB (estimated), difference: 0.08 GiB (11.0%).
+INFO 11-30 14:37:45 [core.py:283] init engine (profile, create kv cache, warmup model) took 53.42 seconds
+Rendering prompts:   0%|          | 0/64 [00:00<?, ?it/s]Rendering prompts:   2%|▏         | 1/64 [00:13<14:16, 13.60s/it]Rendering prompts:   5%|▍         | 3/64 [00:13<03:37,  3.56s/it]Rendering prompts:   8%|▊         | 5/64 [00:13<01:44,  1.76s/it]Rendering prompts:  11%|█         | 7/64 [00:13<00:59,  1.05s/it]Rendering prompts:  14%|█▍        | 9/64 [00:14<00:36,  1.49it/s]Rendering prompts:  17%|█▋        | 11/64 [00:14<00:24,  2.20it/s]Rendering prompts:  20%|██        | 13/64 [00:14<00:16,  3.09it/s]Rendering prompts:  23%|██▎       | 15/64 [00:14<00:11,  4.19it/s]Rendering prompts:  27%|██▋       | 17/64 [00:14<00:08,  5.57it/s]Rendering prompts:  30%|██▉       | 19/64 [00:14<00:06,  6.94it/s]Rendering prompts:  33%|███▎      | 21/64 [00:14<00:05,  8.30it/s]Rendering prompts:  36%|███▌      | 23/64 [00:14<00:04,  9.91it/s]Rendering prompts:  39%|███▉      | 25/64 [00:15<00:03, 11.62it/s]Rendering prompts:  42%|████▏     | 27/64 [00:15<00:02, 12.99it/s]Rendering prompts:  45%|████▌     | 29/64 [00:15<00:02, 12.63it/s]Rendering prompts:  48%|████▊     | 31/64 [00:15<00:02, 13.35it/s]Rendering prompts:  53%|█████▎    | 34/64 [00:15<00:02, 14.76it/s]Rendering prompts:  56%|█████▋    | 36/64 [00:15<00:01, 14.63it/s]Rendering prompts:  59%|█████▉    | 38/64 [00:15<00:01, 15.73it/s]Rendering prompts:  64%|██████▍   | 41/64 [00:15<00:01, 17.72it/s]Rendering prompts:  67%|██████▋   | 43/64 [00:16<00:01, 16.90it/s]Rendering prompts:  70%|███████   | 45/64 [00:16<00:01, 16.35it/s]Rendering prompts:  73%|███████▎  | 47/64 [00:16<00:01, 15.60it/s]Rendering prompts:  77%|███████▋  | 49/64 [00:16<00:00, 15.88it/s]Rendering prompts:  80%|███████▉  | 51/64 [00:16<00:00, 15.12it/s]Rendering prompts:  83%|████████▎ | 53/64 [00:16<00:00, 15.40it/s]Rendering prompts:  86%|████████▌ | 55/64 [00:16<00:00, 15.69it/s]Rendering prompts:  89%|████████▉ | 57/64 [00:17<00:00, 15.44it/s]Rendering prompts:  92%|█████████▏| 59/64 [00:17<00:00, 15.15it/s]Rendering prompts:  95%|█████████▌| 61/64 [00:17<00:00, 15.80it/s]Rendering prompts:  98%|█████████▊| 63/64 [00:17<00:00, 15.49it/s]Rendering prompts: 100%|██████████| 64/64 [00:17<00:00,  3.66it/s]
+Processed prompts:   0%|          | 0/64 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]Processed prompts:   2%|▏         | 1/64 [00:17<18:37, 17.74s/it, est. speed input: 39.74 toks/s, output: 0.23 toks/s]Processed prompts: 100%|██████████| 64/64 [00:17<00:00, 17.74s/it, est. speed input: 2011.36 toks/s, output: 14.40 toks/s]Processed prompts: 100%|██████████| 64/64 [00:17<00:00,  3.60it/s, est. speed input: 2011.36 toks/s, output: 14.40 toks/s]
+[1/500] scene_8  seq=8  gt=(5, 6)  answer=2,3
+[2/500] scene_190  seq=5  gt=(0, 1)  answer=2,3
+[3/500] scene_268  seq=5  gt=(0, 1)  answer=2,3
+[4/500] scene_504  seq=4  gt=(2, 3)  answer=2,3
+[5/500] scene_39  seq=8  gt=(2, 3)  answer=3,4
+[6/500] scene_381  seq=6  gt=(1, 2)  answer=2,3
+[7/500] scene_262  seq=8  gt=(1, 2)  answer=4,5
+[8/500] scene_607  seq=5  gt=(1, 2)  answer=3,4
+[9/500] scene_594  seq=5  gt=(0, 1)  answer=2,3
+[10/500] scene_138  seq=5  gt=(0, 1)  answer=2,3
+[11/500] scene_518  seq=5  gt=(3, 4)  answer=1,2
+[12/500] scene_2  seq=8  gt=(0, 1)  answer=4,5
+[13/500] scene_598  seq=4  gt=(0, 1)  answer=1,2
+[14/500] scene_115  seq=4  gt=(0, 1)  answer=2,3
+[15/500] scene_308  seq=8  gt=(1, 2)  answer=1,2
+[16/500] scene_620  seq=5  gt=(1, 2)  answer=3,4
+[17/500] scene_507  seq=5  gt=(0, 1)  answer=4,5
+[18/500] scene_209  seq=7  gt=(4, 5)  answer=3,4
+[19/500] scene_101  seq=6  gt=(1, 2)  answer=2,3
+[20/500] scene_584  seq=6  gt=(4, 5)  answer=4,5
+[21/500] scene_421  seq=7  gt=(3, 4)  answer=1,2
+[22/500] scene_176  seq=6  gt=(1, 2)  answer=2,3
+[23/500] scene_5  seq=5  gt=(3, 4)  answer=1,2
+[24/500] scene_247  seq=4  gt=(2, 3)  answer=2,3
+[25/500] scene_86  seq=6  gt=(2, 3)  answer=2,3
+[26/500] scene_395  seq=7  gt=(0, 1)  answer=2,3
+[27/500] scene_601  seq=4  gt=(0, 1)  answer=3,4
+[28/500] scene_627  seq=8  gt=(5, 6)  answer=2,3
+[29/500] scene_391  seq=8  gt=(3, 4)  answer=5,6
+[30/500] scene_559  seq=5  gt=(2, 3)  answer=3,4
+[31/500] scene_150  seq=8  gt=(2, 3)  answer=2,3
+[32/500] scene_657  seq=5  gt=(1, 2)  answer=2,3
+[33/500] scene_63  seq=4  gt=(0, 1)  answer=1,2
+[34/500] scene_325  seq=8  gt=(6, 7)  answer=5,6
+[35/500] scene_637  seq=8  gt=(2, 3)  answer=1,2
+[36/500] scene_191  seq=6  gt=(0, 1)  answer=2,3
+[37/500] scene_14  seq=4  gt=(0, 1)  answer=2,3
+[38/500] scene_293  seq=6  gt=(3, 4)  answer=4,5
+[39/500] scene_105  seq=4  gt=(0, 1)  answer=3,4
+[40/500] scene_400  seq=4  gt=(1, 2)  answer=1,2
+[41/500] scene_576  seq=5  gt=(2, 3)  answer=2,3
+[42/500] scene_261  seq=6  gt=(4, 5)  answer=5,6
+[43/500] scene_520  seq=7  gt=(2, 3)  answer=3,4
+[44/500] scene_531  seq=8  gt=(6, 7)  answer=5,6
+[45/500] scene_74  seq=5  gt=(0, 1)  answer=2,3
+[46/500] scene_347  seq=6  gt=(3, 4)  answer=1,2
+[47/500] scene_177  seq=8  gt=(4, 5)  answer=4,5
+[48/500] scene_375  seq=6  gt=(0, 1)  answer=2,3
+[49/500] scene_172  seq=6  gt=(3, 4)  answer=1,2
+[50/500] scene_265  seq=6  gt=(0, 1)  answer=3,4
+[51/500] scene_398  seq=8  gt=(4, 5)  answer=3,4
+[52/500] scene_24  seq=7  gt=(2, 3)  answer=5,6
+[53/500] scene_579  seq=5  gt=(2, 3)  answer=2,3
+[54/500] scene_353  seq=7  gt=(4, 5)  answer=1,2
+[55/500] scene_118  seq=5  gt=(1, 2)  answer=1,2
+[56/500] scene_560  seq=7  gt=(5, 6)  answer=1,2
+[57/500] scene_536  seq=6  gt=(0, 1)  answer=2,3
+[58/500] scene_484  seq=8  gt=(0, 1)  answer=4,5
+[59/500] scene_162  seq=5  gt=(1, 2)  answer=2,3
+[60/500] scene_149  seq=6  gt=(2, 3)  answer=1,2
+[61/500] scene_626  seq=5  gt=(0, 1)  answer=3,4
+[62/500] scene_471  seq=5  gt=(1, 2)  answer=1,2
+[63/500] scene_488  seq=8  gt=(6, 7)  answer=4,5
+[64/500] scene_222  seq=7  gt=(0, 1)  answer=1,2
+Rendering prompts:   0%|          | 0/64 [00:00<?, ?it/s]Rendering prompts:   2%|▏         | 1/64 [00:00<00:06,  9.49it/s]Rendering prompts:   6%|▋         | 4/64 [00:00<00:03, 15.45it/s]Rendering prompts:   9%|▉         | 6/64 [00:00<00:04, 14.18it/s]Rendering prompts:  12%|█▎        | 8/64 [00:00<00:03, 14.75it/s]Rendering prompts:  16%|█▌        | 10/64 [00:00<00:03, 14.80it/s]Rendering prompts:  19%|█▉        | 12/64 [00:00<00:03, 13.31it/s]Rendering prompts:  22%|██▏       | 14/64 [00:00<00:03, 14.16it/s]Rendering prompts:  25%|██▌       | 16/64 [00:01<00:03, 15.12it/s]Rendering prompts:  28%|██▊       | 18/64 [00:01<00:03, 14.75it/s]Rendering prompts:  31%|███▏      | 20/64 [00:01<00:03, 13.99it/s]Rendering prompts:  34%|███▍      | 22/64 [00:01<00:02, 14.19it/s]Rendering prompts:  38%|███▊      | 24/64 [00:01<00:02, 15.45it/s]Rendering prompts:  41%|████      | 26/64 [00:01<00:02, 16.16it/s]Rendering prompts:  44%|████▍     | 28/64 [00:01<00:02, 16.52it/s]Rendering prompts:  47%|████▋     | 30/64 [00:01<00:01, 17.23it/s]Rendering prompts:  50%|█████     | 32/64 [00:02<00:01, 16.73it/s]Rendering prompts:  53%|█████▎    | 34/64 [00:02<00:01, 15.80it/s]Rendering prompts:  56%|█████▋    | 36/64 [00:02<00:01, 16.31it/s]Rendering prompts:  59%|█████▉    | 38/64 [00:02<00:01, 15.36it/s]Rendering prompts:  62%|██████▎   | 40/64 [00:02<00:01, 14.70it/s]Rendering prompts:  67%|██████▋   | 43/64 [00:02<00:01, 16.29it/s]Rendering prompts:  70%|███████   | 45/64 [00:02<00:01, 16.69it/s]Rendering prompts:  73%|███████▎  | 47/64 [00:03<00:01, 15.23it/s]Rendering prompts:  78%|███████▊  | 50/64 [00:03<00:00, 15.62it/s]Rendering prompts:  81%|████████▏ | 52/64 [00:03<00:00, 15.41it/s]Rendering prompts:  84%|████████▍ | 54/64 [00:03<00:00, 16.22it/s]Rendering prompts:  88%|████████▊ | 56/64 [00:03<00:00, 16.15it/s]Rendering prompts:  91%|█████████ | 58/64 [00:03<00:00, 15.33it/s]Rendering prompts:  94%|█████████▍| 60/64 [00:03<00:00, 14.79it/s]Rendering prompts:  98%|█████████▊| 63/64 [00:04<00:00, 16.89it/s]Rendering prompts: 100%|██████████| 64/64 [00:04<00:00, 15.56it/s]
+Processed prompts:   0%|          | 0/64 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]Processed prompts:   2%|▏         | 1/64 [00:16<17:14, 16.42s/it, est. speed input: 42.21 toks/s, output: 0.24 toks/s]Processed prompts: 100%|██████████| 64/64 [00:16<00:00, 16.42s/it, est. speed input: 2044.30 toks/s, output: 15.55 toks/s]Processed prompts: 100%|██████████| 64/64 [00:16<00:00,  3.89it/s, est. speed input: 2044.30 toks/s, output: 15.55 toks/s]
+[65/500] scene_100  seq=8  gt=(3, 4)  answer=3,4
+[66/500] scene_132  seq=4  gt=(1, 2)  answer=2,3
+[67/500] scene_212  seq=4  gt=(1, 2)  answer=1,2
+[68/500] scene_677  seq=6  gt=(2, 3)  answer=2,3
+[69/500] scene_380  seq=8  gt=(1, 2)  answer=1,2
+[70/500] scene_10  seq=6  gt=(2, 3)  answer=1,2
+[71/500] scene_69  seq=4  gt=(1, 2)  answer=2,3
+[72/500] scene_357  seq=7  gt=(1, 2)  answer=3,4
+[73/500] scene_42  seq=7  gt=(5, 6)  answer=3,4
+[74/500] scene_383  seq=5  gt=(2, 3)  answer=1,2
+[75/500] scene_143  seq=8  gt=(5, 6)  answer=5,6
+[76/500] scene_501  seq=8  gt=(5, 6)  answer=4,5
+[77/500] scene_251  seq=7  gt=(5, 6)  answer=4,5
+[78/500] scene_386  seq=4  gt=(0, 1)  answer=2,3
+[79/500] scene_198  seq=5  gt=(1, 2)  answer=2,3
+[80/500] scene_425  seq=5  gt=(1, 2)  answer=1,2
+[81/500] scene_310  seq=8  gt=(1, 2)  answer=5,6
+[82/500] scene_426  seq=4  gt=(1, 2)  answer=3,4
+[83/500] scene_339  seq=8  gt=(3, 4)  answer=1,2
+[84/500] scene_545  seq=6  gt=(2, 3)  answer=3,4
+[85/500] scene_350  seq=5  gt=(1, 2)  answer=3,4
+[86/500] scene_33  seq=7  gt=(5, 6)  answer=1,2
+[87/500] scene_581  seq=4  gt=(1, 2)  answer=2,3
+[88/500] scene_349  seq=5  gt=(0, 1)  answer=2,3
+[89/500] scene_443  seq=5  gt=(1, 2)  answer=2,3
+[90/500] scene_450  seq=5  gt=(0, 1)  answer=2,3
+[91/500] scene_534  seq=5  gt=(2, 3)  answer=2,3
+[92/500] scene_301  seq=5  gt=(3, 4)  answer=2,3
+[93/500] scene_64  seq=5  gt=(2, 3)  answer=2,3
+[94/500] scene_92  seq=4  gt=(0, 1)  answer=1,2
+[95/500] scene_254  seq=5  gt=(1, 2)  answer=2,3
+[96/500] scene_56  seq=6  gt=(4, 5)  answer=2,3
+[97/500] scene_361  seq=5  gt=(2, 3)  answer=3,4
+[98/500] scene_40  seq=7  gt=(1, 2)  answer=3,4
+[99/500] scene_185  seq=6  gt=(3, 4)  answer=3,4
+[100/500] scene_555  seq=4  gt=(1, 2)  answer=1,2
+[101/500] scene_690  seq=5  gt=(3, 4)  answer=2,3
+[102/500] scene_416  seq=8  gt=(1, 2)  answer=3,4
+[103/500] scene_264  seq=8  gt=(2, 3)  answer=3,4
+[104/500] scene_592  seq=5  gt=(1, 2)  answer=1,2
+[105/500] scene_193  seq=4  gt=(0, 1)  answer=2,3
+[106/500] scene_311  seq=4  gt=(2, 3)  answer=3,4
+[107/500] scene_15  seq=5  gt=(2, 3)  answer=3,4
+[108/500] scene_187  seq=6  gt=(4, 5)  answer=2,3
+[109/500] scene_617  seq=4  gt=(1, 2)  answer=2,3
+[110/500] scene_525  seq=7  gt=(4, 5)  answer=5,6
+[111/500] scene_509  seq=7  gt=(3, 4)  answer=5,6
+[112/500] scene_227  seq=4  gt=(1, 2)  answer=1,2
+[113/500] scene_642  seq=4  gt=(0, 1)  answer=2,3
+[114/500] scene_297  seq=8  gt=(1, 2)  answer=2,3
+[115/500] scene_554  seq=4  gt=(2, 3)  answer=2,3
+[116/500] scene_28  seq=8  gt=(3, 4)  answer=3,4
+[117/500] scene_327  seq=4  gt=(0, 1)  answer=2,3
+[118/500] scene_655  seq=5  gt=(0, 1)  answer=2,3
+[119/500] scene_13  seq=7  gt=(0, 1)  answer=1,2
+[120/500] scene_612  seq=4  gt=(0, 1)  answer=1,2
+[121/500] scene_553  seq=8  gt=(5, 6)  answer=4,5
+[122/500] scene_510  seq=5  gt=(1, 2)  answer=2,3
+[123/500] scene_96  seq=8  gt=(6, 7)  answer=1,2
+[124/500] scene_548  seq=4  gt=(2, 3)  answer=1,2
+[125/500] scene_237  seq=4  gt=(1, 2)  answer=3,4
+[126/500] scene_219  seq=4  gt=(2, 3)  answer=2,3
+[127/500] scene_180  seq=4  gt=(0, 1)  answer=2,3
+[128/500] scene_568  seq=4  gt=(1, 2)  answer=1,2
+Rendering prompts:   0%|          | 0/64 [00:00<?, ?it/s]Rendering prompts:   3%|▎         | 2/64 [00:00<00:04, 12.55it/s]Rendering prompts:   6%|▋         | 4/64 [00:00<00:04, 14.68it/s]Rendering prompts:   9%|▉         | 6/64 [00:00<00:03, 16.64it/s]Rendering prompts:  12%|█▎        | 8/64 [00:00<00:03, 17.06it/s]Rendering prompts:  16%|█▌        | 10/64 [00:00<00:03, 17.47it/s]Rendering prompts:  19%|█▉        | 12/64 [00:00<00:03, 16.19it/s]Rendering prompts:  22%|██▏       | 14/64 [00:00<00:03, 15.38it/s]Rendering prompts:  25%|██▌       | 16/64 [00:01<00:03, 15.25it/s]Rendering prompts:  28%|██▊       | 18/64 [00:01<00:03, 14.96it/s]Rendering prompts:  31%|███▏      | 20/64 [00:01<00:02, 14.94it/s]Rendering prompts:  34%|███▍      | 22/64 [00:01<00:03, 13.91it/s]Rendering prompts:  38%|███▊      | 24/64 [00:01<00:02, 15.02it/s]Rendering prompts:  41%|████      | 26/64 [00:01<00:02, 15.46it/s]Rendering prompts:  44%|████▍     | 28/64 [00:01<00:02, 15.14it/s]Rendering prompts:  47%|████▋     | 30/64 [00:01<00:02, 14.32it/s]Rendering prompts:  50%|█████     | 32/64 [00:02<00:02, 14.08it/s]Rendering prompts:  53%|█████▎    | 34/64 [00:02<00:02, 14.03it/s]Rendering prompts:  56%|█████▋    | 36/64 [00:02<00:02, 13.79it/s]Rendering prompts:  61%|██████    | 39/64 [00:02<00:01, 15.93it/s]Rendering prompts:  64%|██████▍   | 41/64 [00:02<00:01, 15.32it/s]Rendering prompts:  69%|██████▉   | 44/64 [00:02<00:01, 17.20it/s]Rendering prompts:  72%|███████▏  | 46/64 [00:03<00:01, 15.03it/s]Rendering prompts:  75%|███████▌  | 48/64 [00:03<00:01, 15.84it/s]Rendering prompts:  78%|███████▊  | 50/64 [00:03<00:00, 15.97it/s]Rendering prompts:  81%|████████▏ | 52/64 [00:03<00:00, 14.77it/s]Rendering prompts:  84%|████████▍ | 54/64 [00:03<00:00, 14.02it/s]Rendering prompts:  88%|████████▊ | 56/64 [00:03<00:00, 13.80it/s]Rendering prompts:  92%|█████████▏| 59/64 [00:03<00:00, 14.89it/s]Rendering prompts:  95%|█████████▌| 61/64 [00:04<00:00, 14.71it/s]Rendering prompts:  98%|█████████▊| 63/64 [00:04<00:00, 15.56it/s]Rendering prompts: 100%|██████████| 64/64 [00:04<00:00, 15.21it/s]
+Processed prompts:   0%|          | 0/64 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]Processed prompts:   2%|▏         | 1/64 [00:16<17:27, 16.62s/it, est. speed input: 42.24 toks/s, output: 0.24 toks/s]Processed prompts: 100%|██████████| 64/64 [00:16<00:00, 16.62s/it, est. speed input: 2120.10 toks/s, output: 15.37 toks/s]Processed prompts: 100%|██████████| 64/64 [00:16<00:00,  3.84it/s, est. speed input: 2120.10 toks/s, output: 15.37 toks/s]
+[129/500] scene_359  seq=8  gt=(3, 4)  answer=1,2
+[130/500] scene_256  seq=6  gt=(4, 5)  answer=4,5
+[131/500] scene_377  seq=5  gt=(3, 4)  answer=4,5
+[132/500] scene_414  seq=6  gt=(4, 5)  answer=2,3
+[133/500] scene_174  seq=5  gt=(2, 3)  answer=1,2
+[134/500] scene_106  seq=4  gt=(2, 3)  answer=1,2
+[135/500] scene_116  seq=4  gt=(0, 1)  answer=2,3
+[136/500] scene_290  seq=6  gt=(0, 1)  answer=3,4
+[137/500] scene_599  seq=5  gt=(2, 3)  answer=1,2
+[138/500] scene_62  seq=5  gt=(2, 3)  answer=2,3
+[139/500] scene_207  seq=7  gt=(0, 1)  answer=3,4
+[140/500] scene_671  seq=6  gt=(2, 3)  answer=1,2
+[141/500] scene_516  seq=6  gt=(3, 4)  answer=2,3
+[142/500] scene_639  seq=7  gt=(1, 2)  answer=5,6
+[143/500] scene_524  seq=8  gt=(3, 4)  answer=3,4
+[144/500] scene_280  seq=4  gt=(0, 1)  answer=2,3
+[145/500] scene_60  seq=6  gt=(2, 3)  answer=1,2
+[146/500] scene_23  seq=7  gt=(4, 5)  answer=2,3
+[147/500] scene_431  seq=7  gt=(1, 2)  answer=2,3
+[148/500] scene_532  seq=5  gt=(0, 1)  answer=3,4
+[149/500] scene_600  seq=7  gt=(5, 6)  answer=5,6
+[150/500] scene_411  seq=8  gt=(2, 3)  answer=2,3
+[151/500] scene_43  seq=5  gt=(1, 2)  answer=3,4
+[152/500] scene_567  seq=5  gt=(1, 2)  answer=3,4
+[153/500] scene_213  seq=5  gt=(2, 3)  answer=2,3
+[154/500] scene_602  seq=6  gt=(1, 2)  answer=2,3
+[155/500] scene_158  seq=4  gt=(2, 3)  answer=1,2
+[156/500] scene_312  seq=8  gt=(6, 7)  answer=4,5
+[157/500] scene_119  seq=8  gt=(4, 5)  answer=4,5
+[158/500] scene_564  seq=6  gt=(0, 1)  answer=2,3
+[159/500] scene_542  seq=7  gt=(4, 5)  answer=4,5
+[160/500] scene_513  seq=7  gt=(2, 3)  answer=2,3
+[161/500] scene_423  seq=8  gt=(3, 4)  answer=6,7
+[162/500] scene_326  seq=5  gt=(0, 1)  answer=2,3
+[163/500] scene_622  seq=8  gt=(0, 1)  answer=4,5
+[164/500] scene_652  seq=5  gt=(2, 3)  answer=3,4
+[165/500] scene_204  seq=4  gt=(1, 2)  answer=2,3
+[166/500] scene_140  seq=4  gt=(0, 1)  answer=2,3
+[167/500] scene_255  seq=4  gt=(0, 1)  answer=2,3
+[168/500] scene_77  seq=7  gt=(1, 2)  answer=5,6
+[169/500] scene_492  seq=6  gt=(4, 5)  answer=2,3
+[170/500] scene_321  seq=4  gt=(0, 1)  answer=2,3
+[171/500] scene_650  seq=4  gt=(0, 1)  answer=1,2
+[172/500] scene_406  seq=4  gt=(2, 3)  answer=2,3
+[173/500] scene_557  seq=8  gt=(3, 4)  answer=3,4
+[174/500] scene_378  seq=8  gt=(6, 7)  answer=2,3
+[175/500] scene_436  seq=5  gt=(0, 1)  answer=3,4
+[176/500] scene_609  seq=5  gt=(1, 2)  answer=3,4
+[177/500] scene_306  seq=4  gt=(0, 1)  answer=3,4
+[178/500] scene_412  seq=7  gt=(5, 6)  answer=4,5
+[179/500] scene_340  seq=7  gt=(3, 4)  answer=2,3
+[180/500] scene_632  seq=8  gt=(4, 5)  answer=4,5
+[181/500] scene_272  seq=8  gt=(1, 2)  answer=3,4
+[182/500] scene_573  seq=7  gt=(2, 3)  answer=1,2
+[183/500] scene_192  seq=6  gt=(4, 5)  answer=4,5
+[184/500] scene_455  seq=8  gt=(6, 7)  answer=1,2
+[185/500] scene_129  seq=5  gt=(3, 4)  answer=1,2
+[186/500] scene_489  seq=4  gt=(0, 1)  answer=3,4
+[187/500] scene_200  seq=7  gt=(4, 5)  answer=2,3
+[188/500] scene_399  seq=5  gt=(1, 2)  answer=2,3
+[189/500] scene_502  seq=8  gt=(5, 6)  answer=3,4
+[190/500] scene_307  seq=4  gt=(1, 2)  answer=1,2
+[191/500] scene_661  seq=6  gt=(3, 4)  answer=3,4
+[192/500] scene_231  seq=4  gt=(2, 3)  answer=2,3
+Rendering prompts:   0%|          | 0/64 [00:00<?, ?it/s]Rendering prompts:   3%|▎         | 2/64 [00:00<00:04, 15.21it/s]Rendering prompts:   6%|▋         | 4/64 [00:00<00:03, 15.09it/s]Rendering prompts:   9%|▉         | 6/64 [00:00<00:04, 14.06it/s]Rendering prompts:  12%|█▎        | 8/64 [00:00<00:04, 13.36it/s]Rendering prompts:  16%|█▌        | 10/64 [00:00<00:03, 14.41it/s]Rendering prompts:  19%|█▉        | 12/64 [00:00<00:03, 13.29it/s]Rendering prompts:  22%|██▏       | 14/64 [00:01<00:03, 13.23it/s]Rendering prompts:  25%|██▌       | 16/64 [00:01<00:03, 13.44it/s]Rendering prompts:  28%|██▊       | 18/64 [00:01<00:03, 13.25it/s]Rendering prompts:  31%|███▏      | 20/64 [00:01<00:03, 13.12it/s]Rendering prompts:  34%|███▍      | 22/64 [00:01<00:03, 12.77it/s]Rendering prompts:  38%|███▊      | 24/64 [00:01<00:03, 13.33it/s]Rendering prompts:  41%|████      | 26/64 [00:01<00:02, 13.74it/s]Rendering prompts:  44%|████▍     | 28/64 [00:02<00:02, 14.11it/s]Rendering prompts:  47%|████▋     | 30/64 [00:02<00:02, 13.16it/s]Rendering prompts:  50%|█████     | 32/64 [00:02<00:02, 13.37it/s]Rendering prompts:  55%|█████▍    | 35/64 [00:02<00:01, 14.92it/s]Rendering prompts:  58%|█████▊    | 37/64 [00:02<00:01, 15.46it/s]Rendering prompts:  61%|██████    | 39/64 [00:02<00:01, 15.56it/s]Rendering prompts:  64%|██████▍   | 41/64 [00:02<00:01, 13.93it/s]Rendering prompts:  67%|██████▋   | 43/64 [00:03<00:01, 15.05it/s]Rendering prompts:  70%|███████   | 45/64 [00:03<00:01, 15.32it/s]Rendering prompts:  73%|███████▎  | 47/64 [00:03<00:01, 15.00it/s]Rendering prompts:  77%|███████▋  | 49/64 [00:03<00:01, 14.95it/s]Rendering prompts:  80%|███████▉  | 51/64 [00:03<00:00, 15.61it/s]Rendering prompts:  83%|████████▎ | 53/64 [00:03<00:00, 16.40it/s]Rendering prompts:  86%|████████▌ | 55/64 [00:03<00:00, 15.25it/s]Rendering prompts:  89%|████████▉ | 57/64 [00:04<00:00, 14.28it/s]Rendering prompts:  92%|█████████▏| 59/64 [00:04<00:00, 13.72it/s]Rendering prompts:  95%|█████████▌| 61/64 [00:04<00:00, 14.19it/s]Rendering prompts:  98%|█████████▊| 63/64 [00:04<00:00, 15.07it/s]Rendering prompts: 100%|██████████| 64/64 [00:04<00:00, 14.27it/s]
+Processed prompts:   0%|          | 0/64 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]Processed prompts:   2%|▏         | 1/64 [00:16<17:31, 16.69s/it, est. speed input: 28.76 toks/s, output: 0.24 toks/s]Processed prompts: 100%|██████████| 64/64 [00:16<00:00, 16.69s/it, est. speed input: 2107.40 toks/s, output: 15.31 toks/s]Processed prompts: 100%|██████████| 64/64 [00:16<00:00,  3.83it/s, est. speed input: 2107.40 toks/s, output: 15.31 toks/s]
+[193/500] scene_461  seq=5  gt=(2, 3)  answer=2,3
+[194/500] scene_241  seq=5  gt=(3, 4)  answer=2,3
+[195/500] scene_110  seq=6  gt=(4, 5)  answer=4,5
+[196/500] scene_490  seq=5  gt=(3, 4)  answer=3,4
+[197/500] scene_503  seq=6  gt=(0, 1)  answer=4,5
+[198/500] scene_171  seq=7  gt=(1, 2)  answer=1,2
+[199/500] scene_188  seq=8  gt=(1, 2)  answer=5,6
+[200/500] scene_368  seq=6  gt=(0, 1)  answer=4,5
+[201/500] scene_184  seq=5  gt=(2, 3)  answer=3,4
+[202/500] scene_315  seq=5  gt=(0, 1)  answer=4,5
+[203/500] scene_417  seq=8  gt=(4, 5)  answer=3,4
+[204/500] scene_365  seq=7  gt=(4, 5)  answer=3,4
+[205/500] scene_547  seq=5  gt=(1, 2)  answer=1,2
+[206/500] scene_636  seq=8  gt=(4, 5)  answer=4,5
+[207/500] scene_437  seq=6  gt=(1, 2)  answer=3,4
+[208/500] scene_614  seq=6  gt=(0, 1)  answer=1,2
+[209/500] scene_285  seq=5  gt=(0, 1)  answer=1,2
+[210/500] scene_480  seq=8  gt=(5, 6)  answer=3,4
+[211/500] scene_147  seq=7  gt=(5, 6)  answer=4,5
+[212/500] scene_457  seq=6  gt=(0, 1)  answer=3,4
+[213/500] scene_454  seq=8  gt=(1, 2)  answer=3,4
+[214/500] scene_449  seq=6  gt=(0, 1)  answer=3,4
+[215/500] scene_155  seq=6  gt=(0, 1)  answer=2,3
+[216/500] scene_286  seq=5  gt=(2, 3)  answer=2,3
+[217/500] scene_335  seq=6  gt=(0, 1)  answer=3,4
+[218/500] scene_201  seq=5  gt=(1, 2)  answer=4,5
+[219/500] scene_571  seq=5  gt=(2, 3)  answer=3,4
+[220/500] scene_88  seq=6  gt=(3, 4)  answer=2,3
+[221/500] scene_404  seq=7  gt=(1, 2)  answer=2,3
+[222/500] scene_152  seq=8  gt=(4, 5)  answer=2,3
+[223/500] scene_649  seq=4  gt=(0, 1)  answer=3,4
+[224/500] scene_9  seq=8  gt=(5, 6)  answer=2,3
+[225/500] scene_341  seq=4  gt=(2, 3)  answer=1,2
+[226/500] scene_148  seq=4  gt=(2, 3)  answer=2,3
+[227/500] scene_45  seq=6  gt=(3, 4)  answer=1,2
+[228/500] scene_302  seq=4  gt=(0, 1)  answer=2,3
+[229/500] scene_468  seq=6  gt=(3, 4)  answer=2,3
+[230/500] scene_631  seq=5  gt=(3, 4)  answer=2,3
+[231/500] scene_435  seq=6  gt=(1, 2)  answer=4,5
+[232/500] scene_393  seq=8  gt=(0, 1)  answer=3,4
+[233/500] scene_137  seq=7  gt=(0, 1)  answer=2,3
+[234/500] scene_215  seq=4  gt=(2, 3)  answer=2,3
+[235/500] scene_585  seq=5  gt=(3, 4)  answer=3,4
+[236/500] scene_540  seq=5  gt=(2, 3)  answer=2,3
+[237/500] scene_130  seq=6  gt=(3, 4)  answer=2,3
+[238/500] scene_164  seq=6  gt=(3, 4)  answer=2,3
+[239/500] scene_686  seq=6  gt=(3, 4)  answer=4,5
+[240/500] scene_243  seq=5  gt=(0, 1)  answer=1,2
+[241/500] scene_197  seq=6  gt=(0, 1)  answer=1,2
+[242/500] scene_17  seq=6  gt=(0, 1)  answer=2,3
+[243/500] scene_221  seq=4  gt=(1, 2)  answer=1,2
+[244/500] scene_453  seq=5  gt=(2, 3)  answer=2,3
+[245/500] scene_424  seq=4  gt=(0, 1)  answer=2,3
+[246/500] scene_392  seq=7  gt=(1, 2)  answer=6,7
+[247/500] scene_593  seq=6  gt=(1, 2)  answer=3,4
+[248/500] scene_168  seq=8  gt=(1, 2)  answer=1,2
+[249/500] scene_666  seq=6  gt=(4, 5)  answer=2,3
+[250/500] scene_294  seq=6  gt=(3, 4)  answer=1,2
+[251/500] scene_58  seq=8  gt=(1, 2)  answer=3,4
+[252/500] scene_680  seq=5  gt=(3, 4)  answer=3,4
+[253/500] scene_552  seq=6  gt=(1, 2)  answer=3,4
+[254/500] scene_266  seq=5  gt=(2, 3)  answer=3,4
+[255/500] scene_78  seq=5  gt=(3, 4)  answer=1,2
+[256/500] scene_179  seq=7  gt=(1, 2)  answer=2,3
+Rendering prompts:   0%|          | 0/64 [00:00<?, ?it/s]Rendering prompts:   3%|▎         | 2/64 [00:00<00:05, 12.11it/s]Rendering prompts:   6%|▋         | 4/64 [00:00<00:04, 13.22it/s]Rendering prompts:   9%|▉         | 6/64 [00:00<00:03, 15.03it/s]Rendering prompts:  12%|█▎        | 8/64 [00:00<00:03, 14.02it/s]Rendering prompts:  16%|█▌        | 10/64 [00:00<00:03, 15.29it/s]Rendering prompts:  20%|██        | 13/64 [00:00<00:03, 16.14it/s]Rendering prompts:  23%|██▎       | 15/64 [00:00<00:02, 16.33it/s]Rendering prompts:  27%|██▋       | 17/64 [00:01<00:02, 16.44it/s]Rendering prompts:  30%|██▉       | 19/64 [00:01<00:02, 15.12it/s]Rendering prompts:  33%|███▎      | 21/64 [00:01<00:03, 13.80it/s]Rendering prompts:  38%|███▊      | 24/64 [00:01<00:02, 15.56it/s]Rendering prompts:  41%|████      | 26/64 [00:01<00:02, 16.53it/s]Rendering prompts:  44%|████▍     | 28/64 [00:01<00:02, 15.73it/s]Rendering prompts:  47%|████▋     | 30/64 [00:01<00:02, 16.29it/s]Rendering prompts:  50%|█████     | 32/64 [00:02<00:01, 16.71it/s]Rendering prompts:  53%|█████▎    | 34/64 [00:02<00:01, 16.04it/s]Rendering prompts:  56%|█████▋    | 36/64 [00:02<00:01, 15.33it/s]Rendering prompts:  59%|█████▉    | 38/64 [00:02<00:01, 16.09it/s]Rendering prompts:  62%|██████▎   | 40/64 [00:02<00:01, 16.54it/s]Rendering prompts:  66%|██████▌   | 42/64 [00:02<00:01, 16.47it/s]Rendering prompts:  69%|██████▉   | 44/64 [00:02<00:01, 15.61it/s]Rendering prompts:  72%|███████▏  | 46/64 [00:02<00:01, 15.86it/s]Rendering prompts:  75%|███████▌  | 48/64 [00:03<00:01, 15.04it/s]Rendering prompts:  78%|███████▊  | 50/64 [00:03<00:00, 14.00it/s]Rendering prompts:  81%|████████▏ | 52/64 [00:03<00:00, 14.16it/s]Rendering prompts:  84%|████████▍ | 54/64 [00:03<00:00, 14.59it/s]Rendering prompts:  88%|████████▊ | 56/64 [00:03<00:00, 14.05it/s]Rendering prompts:  92%|█████████▏| 59/64 [00:03<00:00, 15.76it/s]Rendering prompts:  95%|█████████▌| 61/64 [00:03<00:00, 15.89it/s]Rendering prompts:  98%|█████████▊| 63/64 [00:04<00:00, 15.28it/s]Rendering prompts: 100%|██████████| 64/64 [00:04<00:00, 15.28it/s]
+Processed prompts:   0%|          | 0/64 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]Processed prompts:   2%|▏         | 1/64 [00:16<17:12, 16.40s/it, est. speed input: 39.28 toks/s, output: 0.24 toks/s]Processed prompts: 100%|██████████| 64/64 [00:16<00:00, 16.40s/it, est. speed input: 2147.28 toks/s, output: 15.58 toks/s]Processed prompts: 100%|██████████| 64/64 [00:16<00:00,  3.90it/s, est. speed input: 2147.28 toks/s, output: 15.58 toks/s]
+[257/500] scene_514  seq=7  gt=(0, 1)  answer=3,4
+[258/500] scene_102  seq=8  gt=(3, 4)  answer=2,3
+[259/500] scene_113  seq=8  gt=(6, 7)  answer=1,2
+[260/500] scene_240  seq=5  gt=(0, 1)  answer=2,3
+[261/500] scene_544  seq=4  gt=(0, 1)  answer=2,3
+[262/500] scene_195  seq=6  gt=(4, 5)  answer=4,5
+[263/500] scene_669  seq=7  gt=(0, 1)  answer=2,3
+[264/500] scene_634  seq=8  gt=(0, 1)  answer=3,4
+[265/500] scene_136  seq=5  gt=(1, 2)  answer=3,4
+[266/500] scene_472  seq=5  gt=(1, 2)  answer=1,2
+[267/500] scene_474  seq=4  gt=(1, 2)  answer=1,2
+[268/500] scene_303  seq=4  gt=(1, 2)  answer=2,3
+[269/500] scene_91  seq=8  gt=(3, 4)  answer=4,5
+[270/500] scene_12  seq=5  gt=(1, 2)  answer=1,2
+[271/500] scene_211  seq=6  gt=(3, 4)  answer=1,2
+[272/500] scene_90  seq=6  gt=(0, 1)  answer=3,4
+[273/500] scene_83  seq=5  gt=(1, 2)  answer=3,4
+[274/500] scene_578  seq=6  gt=(3, 4)  answer=2,3
+[275/500] scene_320  seq=8  gt=(0, 1)  answer=2,3
+[276/500] scene_430  seq=8  gt=(3, 4)  answer=4,5
+[277/500] scene_476  seq=8  gt=(2, 3)  answer=2,3
+[278/500] scene_52  seq=4  gt=(1, 2)  answer=2,3
+[279/500] scene_522  seq=5  gt=(2, 3)  answer=3,4
+[280/500] scene_316  seq=5  gt=(3, 4)  answer=2,3
+[281/500] scene_183  seq=5  gt=(3, 4)  answer=1,2
+[282/500] scene_444  seq=4  gt=(0, 1)  answer=1,2
+[283/500] scene_186  seq=8  gt=(1, 2)  answer=2,3
+[284/500] scene_157  seq=5  gt=(2, 3)  answer=1,2
+[285/500] scene_515  seq=4  gt=(0, 1)  answer=2,3
+[286/500] scene_678  seq=6  gt=(0, 1)  answer=4,5
+[287/500] scene_477  seq=6  gt=(4, 5)  answer=4,5
+[288/500] scene_75  seq=4  gt=(2, 3)  answer=2,3
+[289/500] scene_369  seq=8  gt=(4, 5)  answer=4,5
+[290/500] scene_491  seq=4  gt=(0, 1)  answer=1,2
+[291/500] scene_18  seq=7  gt=(5, 6)  answer=1,2
+[292/500] scene_279  seq=6  gt=(2, 3)  answer=2,3
+[293/500] scene_76  seq=6  gt=(0, 1)  answer=4,5
+[294/500] scene_446  seq=4  gt=(0, 1)  answer=2,3
+[295/500] scene_611  seq=4  gt=(2, 3)  answer=1,2
+[296/500] scene_329  seq=6  gt=(3, 4)  answer=1,2
+[297/500] scene_287  seq=4  gt=(2, 3)  answer=2,3
+[298/500] scene_218  seq=7  gt=(4, 5)  answer=3,4
+[299/500] scene_282  seq=7  gt=(1, 2)  answer=1,2
+[300/500] scene_563  seq=6  gt=(0, 1)  answer=3,4
+[301/500] scene_82  seq=5  gt=(0, 1)  answer=1,2
+[302/500] scene_134  seq=6  gt=(1, 2)  answer=4,5
+[303/500] scene_66  seq=8  gt=(0, 1)  answer=3,4
+[304/500] scene_170  seq=5  gt=(0, 1)  answer=2,3
+[305/500] scene_422  seq=7  gt=(5, 6)  answer=1,2
+[306/500] scene_22  seq=8  gt=(6, 7)  answer=3,4
+[307/500] scene_586  seq=6  gt=(1, 2)  answer=2,3
+[308/500] scene_415  seq=7  gt=(3, 4)  answer=1,2
+[309/500] scene_434  seq=5  gt=(0, 1)  answer=1,2
+[310/500] scene_26  seq=6  gt=(4, 5)  answer=3,4
+[311/500] scene_533  seq=8  gt=(1, 2)  answer=3,4
+[312/500] scene_619  seq=6  gt=(4, 5)  answer=3,4
+[313/500] scene_258  seq=4  gt=(2, 3)  answer=3,4
+[314/500] scene_324  seq=4  gt=(0, 1)  answer=2,3
+[315/500] scene_364  seq=6  gt=(4, 5)  answer=4,5
+[316/500] scene_621  seq=4  gt=(0, 1)  answer=3,4
+[317/500] scene_107  seq=7  gt=(3, 4)  answer=2,3
+[318/500] scene_309  seq=6  gt=(4, 5)  answer=3,4
+[319/500] scene_144  seq=7  gt=(4, 5)  answer=2,3
+[320/500] scene_139  seq=8  gt=(4, 5)  answer=2,3
+Rendering prompts:   0%|          | 0/64 [00:00<?, ?it/s]Rendering prompts:   3%|▎         | 2/64 [00:00<00:04, 14.36it/s]Rendering prompts:   6%|▋         | 4/64 [00:00<00:04, 14.95it/s]Rendering prompts:   9%|▉         | 6/64 [00:00<00:03, 15.64it/s]Rendering prompts:  12%|█▎        | 8/64 [00:00<00:03, 14.77it/s]Rendering prompts:  17%|█▋        | 11/64 [00:00<00:03, 17.40it/s]Rendering prompts:  20%|██        | 13/64 [00:00<00:03, 15.95it/s]Rendering prompts:  23%|██▎       | 15/64 [00:00<00:02, 16.58it/s]Rendering prompts:  27%|██▋       | 17/64 [00:01<00:03, 14.82it/s]Rendering prompts:  30%|██▉       | 19/64 [00:01<00:03, 14.88it/s]Rendering prompts:  33%|███▎      | 21/64 [00:01<00:03, 13.95it/s]Rendering prompts:  36%|███▌      | 23/64 [00:01<00:02, 14.95it/s]Rendering prompts:  39%|███▉      | 25/64 [00:01<00:02, 14.89it/s]Rendering prompts:  42%|████▏     | 27/64 [00:01<00:02, 15.38it/s]Rendering prompts:  45%|████▌     | 29/64 [00:01<00:02, 15.76it/s]Rendering prompts:  48%|████▊     | 31/64 [00:02<00:02, 15.04it/s]Rendering prompts:  52%|█████▏    | 33/64 [00:02<00:01, 15.88it/s]Rendering prompts:  55%|█████▍    | 35/64 [00:02<00:01, 15.95it/s]Rendering prompts:  58%|█████▊    | 37/64 [00:02<00:01, 15.59it/s]Rendering prompts:  61%|██████    | 39/64 [00:02<00:01, 15.58it/s]Rendering prompts:  64%|██████▍   | 41/64 [00:02<00:01, 16.28it/s]Rendering prompts:  67%|██████▋   | 43/64 [00:02<00:01, 15.93it/s]Rendering prompts:  72%|███████▏  | 46/64 [00:02<00:01, 15.76it/s]Rendering prompts:  75%|███████▌  | 48/64 [00:03<00:01, 15.92it/s]Rendering prompts:  78%|███████▊  | 50/64 [00:03<00:00, 16.02it/s]Rendering prompts:  81%|████████▏ | 52/64 [00:03<00:00, 15.34it/s]Rendering prompts:  84%|████████▍ | 54/64 [00:03<00:00, 14.61it/s]Rendering prompts:  88%|████████▊ | 56/64 [00:03<00:00, 13.71it/s]Rendering prompts:  91%|█████████ | 58/64 [00:03<00:00, 13.01it/s]Rendering prompts:  94%|█████████▍| 60/64 [00:03<00:00, 14.50it/s]Rendering prompts:  97%|█████████▋| 62/64 [00:04<00:00, 14.34it/s]Rendering prompts: 100%|██████████| 64/64 [00:04<00:00, 15.28it/s]
+Processed prompts:   0%|          | 0/64 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]Processed prompts:   2%|▏         | 1/64 [00:16<16:59, 16.19s/it, est. speed input: 29.29 toks/s, output: 0.25 toks/s]Processed prompts: 100%|██████████| 64/64 [00:16<00:00, 16.19s/it, est. speed input: 2160.60 toks/s, output: 15.77 toks/s]Processed prompts: 100%|██████████| 64/64 [00:16<00:00,  3.94it/s, est. speed input: 2160.60 toks/s, output: 15.77 toks/s]
+[321/500] scene_407  seq=5  gt=(2, 3)  answer=3,4
+[322/500] scene_328  seq=8  gt=(2, 3)  answer=4,5
+[323/500] scene_54  seq=6  gt=(1, 2)  answer=1,2
+[324/500] scene_539  seq=6  gt=(2, 3)  answer=1,2
+[325/500] scene_625  seq=5  gt=(1, 2)  answer=1,2
+[326/500] scene_68  seq=6  gt=(2, 3)  answer=4,5
+[327/500] scene_53  seq=7  gt=(3, 4)  answer=1,2
+[328/500] scene_355  seq=6  gt=(1, 2)  answer=2,3
+[329/500] scene_283  seq=4  gt=(2, 3)  answer=1,2
+[330/500] scene_351  seq=4  gt=(2, 3)  answer=2,3
+[331/500] scene_651  seq=4  gt=(1, 2)  answer=2,3
+[332/500] scene_313  seq=6  gt=(3, 4)  answer=3,4
+[333/500] scene_154  seq=7  gt=(2, 3)  answer=1,2
+[334/500] scene_278  seq=6  gt=(0, 1)  answer=1,2
+[335/500] scene_587  seq=4  gt=(0, 1)  answer=1,2
+[336/500] scene_575  seq=7  gt=(3, 4)  answer=4,5
+[337/500] scene_145  seq=8  gt=(4, 5)  answer=2,3
+[338/500] scene_189  seq=4  gt=(2, 3)  answer=2,3
+[339/500] scene_125  seq=8  gt=(0, 1)  answer=4,5
+[340/500] scene_528  seq=8  gt=(0, 1)  answer=5,6
+[341/500] scene_178  seq=7  gt=(4, 5)  answer=5,6
+[342/500] scene_358  seq=4  gt=(0, 1)  answer=2,3
+[343/500] scene_360  seq=6  gt=(4, 5)  answer=4,5
+[344/500] scene_259  seq=4  gt=(1, 2)  answer=1,2
+[345/500] scene_427  seq=8  gt=(1, 2)  answer=3,4
+[346/500] scene_275  seq=6  gt=(2, 3)  answer=2,3
+[347/500] scene_653  seq=5  gt=(0, 1)  answer=3,4
+[348/500] scene_51  seq=6  gt=(1, 2)  answer=3,4
+[349/500] scene_288  seq=5  gt=(2, 3)  answer=2,3
+[350/500] scene_318  seq=6  gt=(2, 3)  answer=1,2
+[351/500] scene_354  seq=7  gt=(1, 2)  answer=5,6
+[352/500] scene_4  seq=4  gt=(1, 2)  answer=3,4
+[353/500] scene_37  seq=6  gt=(4, 5)  answer=3,4
+[354/500] scene_366  seq=5  gt=(2, 3)  answer=3,4
+[355/500] scene_610  seq=6  gt=(4, 5)  answer=1,2
+[356/500] scene_153  seq=8  gt=(6, 7)  answer=6,7
+[357/500] scene_467  seq=4  gt=(2, 3)  answer=1,2
+[358/500] scene_343  seq=5  gt=(0, 1)  answer=2,3
+[359/500] scene_493  seq=6  gt=(4, 5)  answer=3,4
+[360/500] scene_202  seq=6  gt=(2, 3)  answer=3,4
+[361/500] scene_420  seq=4  gt=(2, 3)  answer=2,3
+[362/500] scene_122  seq=7  gt=(0, 1)  answer=4,5
+[363/500] scene_397  seq=5  gt=(1, 2)  answer=1,2
+[364/500] scene_535  seq=5  gt=(2, 3)  answer=2,3
+[365/500] scene_658  seq=4  gt=(0, 1)  answer=1,2
+[366/500] scene_133  seq=8  gt=(0, 1)  answer=5,6
+[367/500] scene_562  seq=4  gt=(2, 3)  answer=3,4
+[368/500] scene_267  seq=7  gt=(4, 5)  answer=2,3
+[369/500] scene_289  seq=5  gt=(1, 2)  answer=1,2
+[370/500] scene_298  seq=6  gt=(2, 3)  answer=2,3
+[371/500] scene_336  seq=6  gt=(2, 3)  answer=2,3
+[372/500] scene_624  seq=7  gt=(4, 5)  answer=1,2
+[373/500] scene_646  seq=7  gt=(1, 2)  answer=3,4
+[374/500] scene_317  seq=7  gt=(5, 6)  answer=4,5
+[375/500] scene_20  seq=8  gt=(2, 3)  answer=5,6
+[376/500] scene_384  seq=7  gt=(1, 2)  answer=1,2
+[377/500] scene_402  seq=8  gt=(5, 6)  answer=1,2
+[378/500] scene_126  seq=8  gt=(5, 6)  answer=3,4
+[379/500] scene_291  seq=4  gt=(1, 2)  answer=3,4
+[380/500] scene_61  seq=5  gt=(3, 4)  answer=2,3
+[381/500] scene_561  seq=7  gt=(2, 3)  answer=2,3
+[382/500] scene_120  seq=6  gt=(0, 1)  answer=1,2
+[383/500] scene_345  seq=4  gt=(0, 1)  answer=1,2
+[384/500] scene_506  seq=5  gt=(3, 4)  answer=2,3
+Rendering prompts:   0%|          | 0/64 [00:00<?, ?it/s]Rendering prompts:   3%|▎         | 2/64 [00:00<00:03, 17.88it/s]Rendering prompts:   6%|▋         | 4/64 [00:00<00:03, 18.03it/s]Rendering prompts:   9%|▉         | 6/64 [00:00<00:03, 15.06it/s]Rendering prompts:  12%|█▎        | 8/64 [00:00<00:03, 15.65it/s]Rendering prompts:  16%|█▌        | 10/64 [00:00<00:03, 15.99it/s]Rendering prompts:  19%|█▉        | 12/64 [00:00<00:03, 14.68it/s]Rendering prompts:  22%|██▏       | 14/64 [00:00<00:03, 14.25it/s]Rendering prompts:  25%|██▌       | 16/64 [00:01<00:03, 14.57it/s]Rendering prompts:  28%|██▊       | 18/64 [00:01<00:03, 14.72it/s]Rendering prompts:  31%|███▏      | 20/64 [00:01<00:02, 15.66it/s]Rendering prompts:  34%|███▍      | 22/64 [00:01<00:02, 14.81it/s]Rendering prompts:  38%|███▊      | 24/64 [00:01<00:02, 15.62it/s]Rendering prompts:  42%|████▏     | 27/64 [00:01<00:02, 17.34it/s]Rendering prompts:  45%|████▌     | 29/64 [00:01<00:02, 17.05it/s]Rendering prompts:  48%|████▊     | 31/64 [00:01<00:02, 15.22it/s]Rendering prompts:  53%|█████▎    | 34/64 [00:02<00:01, 17.30it/s]Rendering prompts:  56%|█████▋    | 36/64 [00:02<00:01, 16.67it/s]Rendering prompts:  59%|█████▉    | 38/64 [00:02<00:01, 14.82it/s]Rendering prompts:  64%|██████▍   | 41/64 [00:02<00:01, 15.94it/s]Rendering prompts:  67%|██████▋   | 43/64 [00:02<00:01, 15.54it/s]Rendering prompts:  72%|███████▏  | 46/64 [00:02<00:01, 16.75it/s]Rendering prompts:  75%|███████▌  | 48/64 [00:03<00:01, 15.19it/s]Rendering prompts:  78%|███████▊  | 50/64 [00:03<00:00, 15.62it/s]Rendering prompts:  81%|████████▏ | 52/64 [00:03<00:00, 14.70it/s]Rendering prompts:  84%|████████▍ | 54/64 [00:03<00:00, 14.09it/s]Rendering prompts:  88%|████████▊ | 56/64 [00:03<00:00, 14.12it/s]Rendering prompts:  92%|█████████▏| 59/64 [00:03<00:00, 14.75it/s]Rendering prompts:  97%|█████████▋| 62/64 [00:04<00:00, 15.25it/s]Rendering prompts: 100%|██████████| 64/64 [00:04<00:00, 15.58it/s]
+Processed prompts:   0%|          | 0/64 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]Processed prompts:   2%|▏         | 1/64 [00:16<16:57, 16.15s/it, est. speed input: 25.08 toks/s, output: 0.25 toks/s]Processed prompts: 100%|██████████| 64/64 [00:16<00:00, 16.15s/it, est. speed input: 2160.39 toks/s, output: 15.81 toks/s]Processed prompts: 100%|██████████| 64/64 [00:16<00:00,  3.95it/s, est. speed input: 2160.39 toks/s, output: 15.81 toks/s]
+[385/500] scene_304  seq=4  gt=(1, 2)  answer=2,3
+[386/500] scene_35  seq=6  gt=(0, 1)  answer=2,3
+[387/500] scene_681  seq=6  gt=(0, 1)  answer=3,4
+[388/500] scene_41  seq=4  gt=(1, 2)  answer=3,4
+[389/500] scene_260  seq=7  gt=(1, 2)  answer=3,4
+[390/500] scene_396  seq=8  gt=(5, 6)  answer=6,7
+[391/500] scene_537  seq=5  gt=(2, 3)  answer=2,3
+[392/500] scene_529  seq=6  gt=(1, 2)  answer=4,5
+[393/500] scene_572  seq=6  gt=(3, 4)  answer=1,2
+[394/500] scene_244  seq=5  gt=(3, 4)  answer=3,4
+[395/500] scene_299  seq=8  gt=(4, 5)  answer=6,7
+[396/500] scene_439  seq=7  gt=(0, 1)  answer=4,5
+[397/500] scene_403  seq=8  gt=(0, 1)  answer=2,3
+[398/500] scene_160  seq=6  gt=(0, 1)  answer=3,4
+[399/500] scene_523  seq=6  gt=(1, 2)  answer=2,3
+[400/500] scene_465  seq=6  gt=(4, 5)  answer=4,5
+[401/500] scene_277  seq=5  gt=(0, 1)  answer=3,4
+[402/500] scene_376  seq=7  gt=(2, 3)  answer=3,4
+[403/500] scene_635  seq=4  gt=(2, 3)  answer=2,3
+[404/500] scene_29  seq=6  gt=(4, 5)  answer=3,4
+[405/500] scene_111  seq=8  gt=(1, 2)  answer=5,6
+[406/500] scene_151  seq=5  gt=(3, 4)  answer=2,3
+[407/500] scene_456  seq=4  gt=(0, 1)  answer=2,3
+[408/500] scene_79  seq=6  gt=(0, 1)  answer=1,2
+[409/500] scene_249  seq=4  gt=(1, 2)  answer=2,3
+[410/500] scene_695  seq=4  gt=(1, 2)  answer=2,3
+[411/500] scene_338  seq=5  gt=(0, 1)  answer=2,3
+[412/500] scene_630  seq=5  gt=(2, 3)  answer=3,4
+[413/500] scene_418  seq=6  gt=(1, 2)  answer=1,2
+[414/500] scene_374  seq=7  gt=(5, 6)  answer=3,4
+[415/500] scene_356  seq=8  gt=(1, 2)  answer=2,3
+[416/500] scene_452  seq=4  gt=(2, 3)  answer=2,3
+[417/500] scene_597  seq=4  gt=(0, 1)  answer=1,2
+[418/500] scene_232  seq=4  gt=(1, 2)  answer=2,3
+[419/500] scene_419  seq=4  gt=(2, 3)  answer=1,2
+[420/500] scene_485  seq=8  gt=(6, 7)  answer=3,4
+[421/500] scene_135  seq=8  gt=(3, 4)  answer=3,4
+[422/500] scene_199  seq=8  gt=(4, 5)  answer=4,5
+[423/500] scene_1  seq=4  gt=(2, 3)  answer=3,4
+[424/500] scene_194  seq=4  gt=(0, 1)  answer=2,3
+[425/500] scene_84  seq=7  gt=(1, 2)  answer=4,5
+[426/500] scene_508  seq=7  gt=(1, 2)  answer=4,5
+[427/500] scene_526  seq=6  gt=(1, 2)  answer=2,3
+[428/500] scene_495  seq=5  gt=(3, 4)  answer=3,4
+[429/500] scene_538  seq=4  gt=(0, 1)  answer=1,2
+[430/500] scene_496  seq=5  gt=(1, 2)  answer=1,2
+[431/500] scene_482  seq=7  gt=(5, 6)  answer=4,5
+[432/500] scene_85  seq=8  gt=(2, 3)  answer=1,2
+[433/500] scene_499  seq=5  gt=(3, 4)  answer=3,4
+[434/500] scene_385  seq=6  gt=(1, 2)  answer=2,3
+[435/500] scene_47  seq=6  gt=(2, 3)  answer=1,2
+[436/500] scene_672  seq=8  gt=(1, 2)  answer=4,5
+[437/500] scene_428  seq=8  gt=(6, 7)  answer=2,3
+[438/500] scene_494  seq=6  gt=(0, 1)  answer=1,2
+[439/500] scene_333  seq=6  gt=(3, 4)  answer=1,2
+[440/500] scene_693  seq=7  gt=(0, 1)  answer=4,5
+[441/500] scene_466  seq=5  gt=(3, 4)  answer=1,2
+[442/500] scene_692  seq=4  gt=(0, 1)  answer=1,2
+[443/500] scene_590  seq=8  gt=(1, 2)  answer=2,3
+[444/500] scene_460  seq=4  gt=(1, 2)  answer=1,2
+[445/500] scene_483  seq=5  gt=(2, 3)  answer=3,4
+[446/500] scene_226  seq=8  gt=(2, 3)  answer=3,4
+[447/500] scene_38  seq=5  gt=(1, 2)  answer=3,4
+[448/500] scene_447  seq=4  gt=(0, 1)  answer=1,2
+Rendering prompts:   0%|          | 0/52 [00:00<?, ?it/s]Rendering prompts:   4%|▍         | 2/52 [00:00<00:02, 18.99it/s]Rendering prompts:   8%|▊         | 4/52 [00:00<00:02, 18.25it/s]Rendering prompts:  12%|█▏        | 6/52 [00:00<00:02, 18.86it/s]Rendering prompts:  15%|█▌        | 8/52 [00:00<00:02, 16.74it/s]Rendering prompts:  19%|█▉        | 10/52 [00:00<00:02, 17.25it/s]Rendering prompts:  23%|██▎       | 12/52 [00:00<00:02, 15.96it/s]Rendering prompts:  29%|██▉       | 15/52 [00:00<00:02, 16.02it/s]Rendering prompts:  33%|███▎      | 17/52 [00:01<00:02, 16.39it/s]Rendering prompts:  37%|███▋      | 19/52 [00:01<00:02, 15.88it/s]Rendering prompts:  40%|████      | 21/52 [00:01<00:02, 15.46it/s]Rendering prompts:  44%|████▍     | 23/52 [00:01<00:01, 15.95it/s]Rendering prompts:  48%|████▊     | 25/52 [00:01<00:01, 15.69it/s]Rendering prompts:  52%|█████▏    | 27/52 [00:01<00:01, 16.25it/s]Rendering prompts:  58%|█████▊    | 30/52 [00:01<00:01, 16.50it/s]Rendering prompts:  62%|██████▏   | 32/52 [00:01<00:01, 15.98it/s]Rendering prompts:  65%|██████▌   | 34/52 [00:02<00:01, 15.47it/s]Rendering prompts:  69%|██████▉   | 36/52 [00:02<00:01, 14.89it/s]Rendering prompts:  73%|███████▎  | 38/52 [00:02<00:00, 15.08it/s]Rendering prompts:  77%|███████▋  | 40/52 [00:02<00:00, 15.74it/s]Rendering prompts:  83%|████████▎ | 43/52 [00:02<00:00, 16.92it/s]Rendering prompts:  87%|████████▋ | 45/52 [00:02<00:00, 16.78it/s]Rendering prompts:  90%|█████████ | 47/52 [00:02<00:00, 14.74it/s]Rendering prompts:  94%|█████████▍| 49/52 [00:03<00:00, 15.25it/s]Rendering prompts: 100%|██████████| 52/52 [00:03<00:00, 16.98it/s]Rendering prompts: 100%|██████████| 52/52 [00:03<00:00, 16.19it/s]
+Processed prompts:   0%|          | 0/52 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]Processed prompts:   2%|▏         | 1/52 [00:12<10:57, 12.89s/it, est. speed input: 36.78 toks/s, output: 0.31 toks/s]Processed prompts: 100%|██████████| 52/52 [00:12<00:00, 12.89s/it, est. speed input: 2113.58 toks/s, output: 16.11 toks/s]Processed prompts: 100%|██████████| 52/52 [00:12<00:00,  4.03it/s, est. speed input: 2113.58 toks/s, output: 16.11 toks/s]
+[449/500] scene_458  seq=5  gt=(0, 1)  answer=2,3
+[450/500] scene_236  seq=4  gt=(2, 3)  answer=2,3
+[451/500] scene_498  seq=4  gt=(0, 1)  answer=1,2
+[452/500] scene_583  seq=6  gt=(3, 4)  answer=2,3
+[453/500] scene_475  seq=4  gt=(1, 2)  answer=1,2
+[454/500] scene_638  seq=5  gt=(2, 3)  answer=2,3
+[455/500] scene_229  seq=8  gt=(6, 7)  answer=1,2
+[456/500] scene_606  seq=5  gt=(0, 1)  answer=2,3
+[457/500] scene_481  seq=5  gt=(2, 3)  answer=2,3
+[458/500] scene_98  seq=5  gt=(2, 3)  answer=3,4
+[459/500] scene_647  seq=5  gt=(3, 4)  answer=1,2
+[460/500] scene_55  seq=8  gt=(5, 6)  answer=2,3
+[461/500] scene_441  seq=5  gt=(2, 3)  answer=2,3
+[462/500] scene_409  seq=4  gt=(0, 1)  answer=2,3
+[463/500] scene_173  seq=8  gt=(0, 1)  answer=1,2
+[464/500] scene_372  seq=5  gt=(2, 3)  answer=3,4
+[465/500] scene_206  seq=5  gt=(1, 2)  answer=1,2
+[466/500] scene_31  seq=7  gt=(4, 5)  answer=2,3
+[467/500] scene_50  seq=5  gt=(2, 3)  answer=3,4
+[468/500] scene_330  seq=6  gt=(0, 1)  answer=3,4
+[469/500] scene_334  seq=6  gt=(0, 1)  answer=3,4
+[470/500] scene_659  seq=4  gt=(2, 3)  answer=1,2
+[471/500] scene_676  seq=6  gt=(3, 4)  answer=4,5
+[472/500] scene_628  seq=5  gt=(2, 3)  answer=3,4
+[473/500] scene_442  seq=7  gt=(5, 6)  answer=4,5
+[474/500] scene_239  seq=5  gt=(2, 3)  answer=2,3
+[475/500] scene_210  seq=5  gt=(3, 4)  answer=2,3
+[476/500] scene_527  seq=5  gt=(0, 1)  answer=2,3
+[477/500] scene_181  seq=4  gt=(1, 2)  answer=1,2
+[478/500] scene_660  seq=7  gt=(4, 5)  answer=3,4
+[479/500] scene_337  seq=5  gt=(1, 2)  answer=3,4
+[480/500] scene_49  seq=7  gt=(2, 3)  answer=1,2
+[481/500] scene_582  seq=7  gt=(0, 1)  answer=2,3
+[482/500] scene_97  seq=6  gt=(3, 4)  answer=3,4
+[483/500] scene_208  seq=7  gt=(0, 1)  answer=3,4
+[484/500] scene_413  seq=6  gt=(4, 5)  answer=3,4
+[485/500] scene_487  seq=6  gt=(4, 5)  answer=1,2
+[486/500] scene_401  seq=6  gt=(1, 2)  answer=3,4
+[487/500] scene_124  seq=4  gt=(1, 2)  answer=3,4
+[488/500] scene_242  seq=6  gt=(3, 4)  answer=3,4
+[489/500] scene_295  seq=4  gt=(0, 1)  answer=1,2
+[490/500] scene_292  seq=4  gt=(2, 3)  answer=1,2
+[491/500] scene_451  seq=6  gt=(2, 3)  answer=1,2
+[492/500] scene_478  seq=6  gt=(4, 5)  answer=2,3
+[493/500] scene_588  seq=5  gt=(2, 3)  answer=3,4
+[494/500] scene_605  seq=8  gt=(5, 6)  answer=3,4
+[495/500] scene_615  seq=8  gt=(6, 7)  answer=3,4
+[496/500] scene_109  seq=7  gt=(0, 1)  answer=1,2
+[497/500] scene_248  seq=4  gt=(2, 3)  answer=2,3
+[498/500] scene_342  seq=5  gt=(2, 3)  answer=2,3
+[499/500] scene_595  seq=4  gt=(2, 3)  answer=3,4
+[500/500] scene_121  seq=4  gt=(1, 2)  answer=1,2
+
+=== swap_localize_drive-lm_gemma-4-e4b-video | gemma-4-e4b-video | 500 trials ===
+[rank0]:[W1130 14:41:31.402950259 ProcessGroupNCCL.cpp:1553] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())
