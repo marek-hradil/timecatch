@@ -1,7 +1,9 @@
 #!/bin/bash
-# Submit all video-subset experiments (swap tasks, first 500 scenarios) for ONE model, poll until done, collect results.
+# Submit all video-mode experiments (swap tasks) for ONE model, poll until done, collect results.
+# CFG_DIR picks the config set: video-subset (default, first 500 scenarios) or video-full.
 # Usage (on the cluster login node):
 #   bash cluster/run_matrix_video_subset.sh qwen3-vl-8b-video-dup
+#   CFG_DIR=video-full bash cluster/run_matrix_video_subset.sh qwen3-vl-8b-video-dup
 set -uo pipefail
 cd "$(dirname "$0")/.."
 source cluster/env.sh
@@ -12,7 +14,9 @@ if [ -z "$MODEL" ]; then
   exit 1
 fi
 
-RESULTS_DIR="$REMOTE_DIR/results-${MODEL}-video-subset"
+SET="${CFG_DIR:-video-subset}"
+OUT_DIR="outputs-$SET"          # must match out_dir in the configs
+RESULTS_DIR="$REMOTE_DIR/results-${MODEL}-$SET"
 
 declare -a tasks=(swap-detect swap-localize)
 declare -a datasets=(clevrer craft drive-lm mtl-aqa)
@@ -20,11 +24,11 @@ declare -a datasets=(clevrer craft drive-lm mtl-aqa)
 declare -a yamls=()
 for task in "${tasks[@]}"; do
   for ds in "${datasets[@]}"; do
-    yamls+=("config/experiments/video-subset/${task}-${ds}-${MODEL}.yaml")
+    yamls+=("config/experiments/$SET/${task}-${ds}-${MODEL}.yaml")
   done
 done
 
-echo "=== submitting ${#yamls[@]} jobs for model=${MODEL} (video-subset) ==="
+echo "=== submitting ${#yamls[@]} jobs for model=${MODEL} ($SET) ==="
 declare -A jobs
 for yaml in "${yamls[@]}"; do
   if [ ! -f "$yaml" ]; then
@@ -75,13 +79,13 @@ echo "=== collecting results into $RESULTS_DIR ==="
 mkdir -p "$RESULTS_DIR"
 for task in swap_detect swap_localize; do
   for ds in clevrer craft drive-lm mtl-aqa; do
-    latest=$(ls -td outputs-video-subset/${task}_${ds}_${MODEL}_* 2>/dev/null | head -1)
+    latest=$(ls -td "$OUT_DIR"/${task}_${ds}_${MODEL}_* 2>/dev/null | head -1)
     if [ -n "$latest" ] && [ -f "$latest/results.csv" ]; then
       cp "$latest/results.csv" "$RESULTS_DIR/${task}_${ds}.csv"
       rows=$(($(wc -l < "$latest/results.csv") - 1))
       echo "  ${task}_${ds}.csv ($rows rows) ← $latest"
     else
-      echo "  ${task}_${ds}.csv MISSING (no matching dir in outputs-video-subset/)"
+      echo "  ${task}_${ds}.csv MISSING (no matching dir in $OUT_DIR/)"
     fi
   done
 done
@@ -92,4 +96,4 @@ ls -la "$RESULTS_DIR"
 echo ""
 echo "DONE."
 echo "To pull results to laptop:"
-echo "  rsync -avz transfer1.bsc.es:$RESULTS_DIR/ ./results/video-subset/${MODEL}/"
+echo "  rsync -avz $CLUSTER_TRANSFER_HOST:$RESULTS_DIR/ ./results/$SET/${MODEL}/"

@@ -1,7 +1,7 @@
 model: qwen3-vl-8b
 dataset: drive-lm
 seed: 42
-script: corrupt_detect
+script: scripts/corrupt_detect
 n: 100
 batch_size: 64
 out_dir: outputs-flip

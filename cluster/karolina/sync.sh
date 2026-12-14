@@ -2,6 +2,7 @@
 # Laptop side. Push code (+ optionally datasets) to Karolina, or pull outputs back.
 #   cluster/karolina/sync.sh code                      # code + configs only
 #   cluster/karolina/sync.sh data [clevrer craft ...]  # datasets (default: the 4 main ones)
+#   cluster/karolina/sync.sh knockout                  # LoRA adapter + CLEVRER held-out manifest
 #   cluster/karolina/sync.sh pull [outputs-flip]       # pull an output dir back into ./
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -43,9 +44,19 @@ print('\\n'.join(sorted({p for e in m for p in e['scene_paths']})))
       echo "  $(($(wc -l < /tmp/timecatch-files-$k.txt))) files sent"
     done
     ;;
+  knockout)
+    # Inputs of run_knockout_patching.sh that `code` and `data` leave out: the adapter
+    # (/checkpoints is excluded from code) and the held-out manifest (data ships only
+    # scenes_filtered.json; the held-out frames are a subset of it, so run `data clevrer` too).
+    adapter=checkpoints/qwen3-vl-8b-lora-swap-detect-clevrer/checkpoint-714
+    rmkdir "$K_REMOTE_DIR/$adapter"
+    rsync -avz "$adapter/adapter_config.json" "$adapter/adapter_model.safetensors" "$DEST:$K_REMOTE_DIR/$adapter/"
+    rmkdir "$K_REMOTE_DIR/datasets/CLEVRER"
+    rsync -avz datasets/CLEVRER/scenes_finetune_heldout.json "$DEST:$K_REMOTE_DIR/datasets/CLEVRER/"
+    ;;
   pull)
     dir="${2:-outputs-flip}"
     rsync -avz "$DEST:$K_REMOTE_DIR/$dir/" "./$dir/"
     ;;
-  *) echo "usage: $0 code|data [keys...]|pull [dir]" >&2; exit 1 ;;
+  *) echo "usage: $0 code|data [keys...]|knockout|pull [dir]" >&2; exit 1 ;;
 esac

@@ -1,7 +1,7 @@
 model: qwen3-vl-8b-video
 dataset: mtl-aqa
 seed: 42
-script: corrupt_detect
+script: scripts/corrupt_detect
 batch_size: 64
 
 slurm:

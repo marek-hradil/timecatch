@@ -1,25 +1,28 @@
 #!/bin/bash
 # Submit the unified Qwen3-VL-8B swap-detect ablations (prompt A–E, few-shot,
-# thinking) on the first 500 scenarios of the full-run order (limit: 500),
-# poll until done, collect results.
+# thinking), poll until done, collect results. CFG_DIR picks the config set:
+#   ablation-subset (default): first 500 scenarios of the full-run order
+#   ablation-full:             whole datasets
 # Usage (on the cluster login node):
 #   bash cluster/run_matrix_ablation_subset.sh            # all conditions
 #   bash cluster/run_matrix_ablation_subset.sh thinking   # only configs matching *thinking*
+#   CFG_DIR=ablation-full bash cluster/run_matrix_ablation_subset.sh
 set -uo pipefail
 cd "$(dirname "$0")/.."
 source cluster/env.sh
 
 FILTER="${1:-}"
-CFG_DIR="config/experiments/ablation-subset"
-OUT_DIR="outputs-ablation-subset"
-RESULTS_DIR="$REMOTE_DIR/results-ablation-subset"
+SET="${CFG_DIR:-ablation-subset}"
+CFG_DIR="config/experiments/$SET"
+OUT_DIR="outputs-$SET"          # must match out_dir in the configs
+RESULTS_DIR="$REMOTE_DIR/results-$SET"
 
 declare -a yamls=()
 for yaml in "$CFG_DIR"/*.yaml; do
   [[ -z "$FILTER" || "$(basename "$yaml")" == *"$FILTER"* ]] && yamls+=("$yaml")
 done
 
-echo "=== submitting ${#yamls[@]} jobs (ablation-subset, filter='${FILTER}') ==="
+echo "=== submitting ${#yamls[@]} jobs ($SET, filter='${FILTER}') ==="
 declare -A jobs
 for yaml in "${yamls[@]}"; do
   name=$(basename "$yaml" .yaml)
@@ -81,4 +84,4 @@ done
 echo ""
 echo "DONE."
 echo "To pull results to laptop:"
-echo "  rsync -avz $CLUSTER_TRANSFER_HOST:$RESULTS_DIR/ ./results/ablation-subset/"
+echo "  rsync -avz $CLUSTER_TRANSFER_HOST:$RESULTS_DIR/ ./results/$SET/"

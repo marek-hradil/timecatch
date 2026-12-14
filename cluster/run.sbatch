@@ -48,4 +48,6 @@ export TRANSFORMERS_OFFLINE=1
 export HF_HUB_OFFLINE=1
 export SRUN_CPUS_PER_TASK="${SLURM_CPUS_PER_TASK:-1}"
 
+# Experiment configs give `script: scripts/<name>`; accept a bare <name> too.
+SCRIPT="scripts/${SCRIPT#scripts/}"
 srun python "${SCRIPT}.py" "$EXP" ${EXTRA_ARGS:-}

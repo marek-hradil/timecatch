@@ -1,7 +1,7 @@
 model: qwen3-vl-8b
 dataset: craft
 seed: 42
-script: swap_localize
+script: scripts/swap_localize
 batch_size: 64
 
 slurm:

@@ -1,7 +1,7 @@
 model: qwen2-5-vl-7b
 dataset: drive-lm
 seed: 42
-script: swap_localize
+script: scripts/swap_localize
 batch_size: 4
 
 slurm:

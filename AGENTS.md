@@ -220,3 +220,10 @@ Notes:
 - Adapter checkpoints are not committed (`checkpoints/` is only in `../timeadjust`).
 - 2B pilot files (`cluster/finetune_swap_detect.sbatch`, `config/models/qwen3-vl-2b-lora-swap-detect-clevrer.yaml`, `*-finetune-heldout-qwen3-vl-2b-lora.yaml`) are not in the paper.
 - `cluster/full_matrix_eval.sbatch` now needs `OUT_DIR` (and `MODEL_ID` for 8B) via `--export`.
+- Knockout/patching launcher: `run_knockout_patching.sh` (any GPU machine; refuses to overwrite an existing CSV), wrapped by `cluster/knockout_patching.sbatch` (BSC) and `cluster/karolina/knockout_patching.sbatch`. Default N=999 → `results/knockout-patching-full/`; the paper's table is N=200.
+
+## Config conventions
+
+- `script:` is always `scripts/<name>` (no `.py`); both `cluster/run.sbatch` and `cluster/karolina/run.sbatch` normalise a bare `<name>` too.
+- Full-dataset counterparts of the subset ablations: `config/experiments/{ablation-full,video-full,foreign-named-full}/` (no `limit`, no `donor_limit`, longer slurm times). Runners take `CFG_DIR=<set>`. Subset sets remain what the paper currently reports.
+- All vLLM runs sample at temperature 1.0 (vLLM default; no seed). Kept deliberately; only knockout/patching is deterministic.

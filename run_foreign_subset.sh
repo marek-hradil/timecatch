@@ -1,7 +1,9 @@
 #!/bin/bash
 # Frame-level anomaly with a foreign-frame replacement (corruption: foreign),
-# Qwen3-VL-8B, image mode, first 500 scenarios per dataset. Single-GPU, sequential.
-# Usage: [CFG_DIR=foreign-named-subset] bash run_foreign_subset.sh   (SMOKE=1: MTL-AQA only, 8 scenarios)
+# Qwen3-VL-8B, image mode. Single-GPU, sequential. CFG_DIR picks the config set:
+#   foreign-subset (default, 500/dataset), foreign-named-subset (100/dataset, the paper's
+#   prompts), foreign-named-full (whole datasets).
+# Usage: [CFG_DIR=foreign-named-full] bash run_foreign_subset.sh   (SMOKE=1: MTL-AQA only, 8 scenarios)
 set -uo pipefail
 cd "$(dirname "$0")"
 MODEL=qwen3-vl-8b
@@ -14,7 +16,7 @@ for task in detect localize; do
     cfg="config/experiments/${CFG_DIR:-foreign-subset}/corrupt-${task}-${ds}-${MODEL}.yaml"
     if [ "${SMOKE:-0}" = 1 ]; then
       tmp=$(mktemp -t smoke-XXXX).yaml
-      sed -e 's/^limit: .*/limit: 8/' -e "s/^out_dir: .*/out_dir: $OUT/" "$cfg" > "$tmp"; cfg="$tmp"
+      { sed -e '/^limit: /d' -e "s/^out_dir: .*/out_dir: $OUT/" "$cfg"; echo "limit: 8"; } > "$tmp"; cfg="$tmp"
     fi
     echo "=== $(date +%H:%M:%S) corrupt-$task $ds"
     python "scripts/corrupt_${task}.py" "$cfg" > "$LOGS/corrupt-${task}-${ds}.log" 2>&1 \

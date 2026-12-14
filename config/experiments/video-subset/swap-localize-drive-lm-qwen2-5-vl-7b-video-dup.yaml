@@ -1,7 +1,7 @@
 model: qwen2-5-vl-7b-video-dup
 dataset: drive-lm
 seed: 42
-script: swap_localize
+script: scripts/swap_localize
 batch_size: 64
 # First 500 scenarios of the full-run order: same scenes and ground truth as
 # rows 1-500 of results/<image-mode model>/swap_localize_drive-lm.csv.

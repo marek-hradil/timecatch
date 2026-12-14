@@ -1,7 +1,7 @@
 model: qwen3-vl-8b
 dataset: clevrer
 seed: 42
-script: logit_lens_swap_detect
+script: scripts/logit_lens_swap_detect
 n: 64
 
 slurm:

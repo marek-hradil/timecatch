@@ -1,7 +1,7 @@
 model: qwen3-vl-8b-video-dup
 dataset: drive-lm
 seed: 42
-script: swap_detect
+script: scripts/swap_detect
 batch_size: 64
 # First 500 scenarios of the full-run order: same scenes and ground truth as
 # rows 1-500 of results/<image-mode model>/swap_detect_drive-lm.csv.

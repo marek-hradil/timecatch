@@ -1,24 +1,29 @@
 #!/bin/bash
 # Run the unified Qwen3-VL-8B swap-detect ablations (prompt A–E, few-shot,
-# thinking with a 1024-token budget) on the first 500 scenarios of the full-run
-# order, sequentially on a single-GPU machine, e.g. a RunPod pod.
+# thinking with a 1024-token budget), sequentially on a single-GPU machine, e.g. a
+# RunPod pod. CFG_DIR picks the config set under config/experiments/:
+#   ablation-subset (default): first 500 scenarios of the full-run order
+#   ablation-full:             whole datasets
 # The cluster equivalent is cluster/run_matrix_ablation_subset.sh.
 #
 # Usage:
 #   bash run_ablation_subset.sh                 # all 28 configs
+#   CFG_DIR=ablation-full bash run_ablation_subset.sh
 #   bash run_ablation_subset.sh thinking        # only configs matching *thinking*
 #   SMOKE=1 bash run_ablation_subset.sh         # 4 MTL-AQA scenarios per config
 set -uo pipefail
 cd "$(dirname "$0")"
 
 FILTER="${1:-}"
-CFG_DIR=config/experiments/ablation-subset
-OUT=outputs-ablation-subset
-DEST=results/ablation-subset
-if [ "${SMOKE:-0}" = 1 ]; then OUT=outputs-ablation-subset-smoke; DEST=results/ablation-subset-smoke; fi
+SET="${CFG_DIR:-ablation-subset}"
+CFG_DIR=config/experiments/$SET
+OUT=outputs-$SET          # must match out_dir in the configs
+DEST=results/$SET
+LOGS=logs-$SET
+if [ "${SMOKE:-0}" = 1 ]; then OUT=$OUT-smoke; DEST=$DEST-smoke; fi
 
 export VLLM_ENABLE_V1_MULTIPROCESSING=0
-mkdir -p logs-ablation-subset "$DEST"
+mkdir -p "$LOGS" "$DEST"
 
 # Cheap runs first, thinking last: a budget/stock interruption loses the least.
 mapfile -t yamls < <(ls "$CFG_DIR"/*.yaml | grep -v thinking; ls "$CFG_DIR"/*thinking*.yaml)
@@ -29,13 +34,13 @@ for yaml in "${yamls[@]}"; do
   cfg="$yaml"
   if [ "${SMOKE:-0}" = 1 ]; then
     cfg=$(mktemp -t smoke-XXXX).yaml
-    sed -e 's/^limit: .*/limit: 4/' -e "s/^out_dir: .*/out_dir: $OUT/" "$yaml" > "$cfg"
+    { sed -e '/^limit: /d' -e "s/^out_dir: .*/out_dir: $OUT/" "$yaml"; echo "limit: 4"; } > "$cfg"
   fi
   echo "=== $(date +%H:%M:%S) START $name"
-  if python scripts/swap_detect.py "$cfg" > "logs-ablation-subset/$name.log" 2>&1; then
+  if python scripts/swap_detect.py "$cfg" > "$LOGS/$name.log" 2>&1; then
     echo "=== $(date +%H:%M:%S) OK $name"
   else
-    echo "=== $(date +%H:%M:%S) FAILED $name (see logs-ablation-subset/$name.log)"
+    echo "=== $(date +%H:%M:%S) FAILED $name (see $LOGS/$name.log)"
   fi
 done
 

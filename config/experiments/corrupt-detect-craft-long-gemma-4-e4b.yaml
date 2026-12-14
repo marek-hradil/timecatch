@@ -1,7 +1,7 @@
 model: gemma-4-e4b
 dataset: craft-long
 seed: 42
-script: corrupt_detect
+script: scripts/corrupt_detect
 batch_size: 64
 
 slurm:

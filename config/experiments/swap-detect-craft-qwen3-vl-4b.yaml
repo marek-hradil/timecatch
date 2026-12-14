@@ -1,7 +1,7 @@
 model: qwen3-vl-4b
 dataset: craft
 seed: 42
-script: swap_detect
+script: scripts/swap_detect
 batch_size: 64
 
 slurm:

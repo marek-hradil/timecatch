@@ -1,7 +1,7 @@
 model: qwen3-vl-8b
 dataset: mtl-aqa
 seed: 42
-script: corrupt_detect
+script: scripts/corrupt_detect
 corruption: selftile
 n: 50
 batch_size: 64

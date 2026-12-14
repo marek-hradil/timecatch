@@ -148,7 +148,7 @@ Experiments are fully YAML-driven. One file per (task × dataset × model) combi
 model: qwen3-vl-8b
 dataset: clevrer
 seed: 42
-script: swap_detect
+script: scripts/swap_detect   # always the repo-relative path, without .py
 batch_size: 64
 
 slurm:
@@ -179,6 +179,27 @@ On a SLURM cluster (the paper's runs used MareNostrum 5), copy `cluster/env.sh.e
 `run.sh` builds the offline bundle (Linux wheels + HF model cache), rsyncs it, and submits
 the job. `cluster/run_matrix.sh` submits a whole model family, polls until done, and
 consolidates the CSVs. See `cluster/` for the full set of entry points.
+
+Both cluster job bodies (`cluster/run.sbatch`, `cluster/karolina/run.sbatch`) run
+`scripts/<name>.py` for `script: scripts/<name>` (a bare `<name>` is accepted too).
+
+### Subset and full-dataset ablation runs
+
+Some analyses were run on subsets; the matching full-dataset config sets exist alongside them:
+
+| Analysis | Subset configs (used in the paper) | Full-dataset configs | Runner (single GPU) | BSC matrix runner |
+|---|---|---|---|---|
+| Prompts A–E, few-shot, thinking | `ablation-subset/` (first 500) | `ablation-full/` | `run_ablation_subset.sh` | `cluster/run_matrix_ablation_subset.sh` |
+| Video mode (Qwen3-VL-8B, duplicated frames) | `video-subset/` (first 500) | `video-full/` | `run_video_subset.sh qwen3-vl-8b-video-dup` | `cluster/run_matrix_video_subset.sh qwen3-vl-8b-video-dup` |
+| Foreign-frame corruption | `foreign-named-subset/` (first 100) | `foreign-named-full/` | `run_foreign_subset.sh` | loop `cluster/submit.sh` over the directory |
+
+Every runner takes the set via `CFG_DIR` (default: the subset), e.g.
+`CFG_DIR=ablation-full bash run_ablation_subset.sh`; outputs go to `outputs-<set>/`, collected
+CSVs to `results/<set>/`. `SMOKE=1` caps any set at a few MTL-AQA scenarios. On Karolina,
+`cluster/karolina/submit.sh config/experiments/ablation-full/*.yaml` submits a set directly.
+Full sets drop `donor_limit` (foreign) and carry slurm time limits sized for whole datasets.
+In the swap-task sets, rows match the main runs item by item; foreign-frame labels are drawn
+by the current corruption code and do not match the main (noise) runs.
 
 Each run writes a timestamped directory under `outputs/`; consolidated per-experiment CSVs
 land in `results/<model>/`. **`results/` is the source of truth for every number in the
@@ -290,10 +311,11 @@ python3 scripts/lora_ablation_thirds.py <checkpoint-714> results/lora-thirds-8b 
 python3 scripts/lora_ablation_thirds.py <checkpoint-714> results/lora-thirds-8b 36 transfer --bands-only
 python3 plotting/print_finetune_thirds_table.py
 
-# attention knockout (fine-tuned) and patching (ft -> zero-shot), 200 held-out scenes
-python3 scripts/unified_knockout_patching.py --adapter <checkpoint-714> \
-    --out results/knockout-patching/unified_knockout_patching_clevrer.csv
-python3 plotting/summarize_knockout_patching.py
+# attention knockout (fine-tuned) and patching (ft -> zero-shot); the paper uses N=200
+CHECK_ONLY=1 bash run_knockout_patching.sh         # self-checks on the first input
+bash run_knockout_patching.sh                      # all 999 held-out scenes -> results/knockout-patching-full/
+python3 plotting/summarize_knockout_patching.py results/knockout-patching/unified_knockout_patching_clevrer.csv
+# cluster: cluster/knockout_patching.sbatch (BSC), cluster/karolina/knockout_patching.sbatch
 ```
 
 `scripts/lora_ablation_thirds.py` imports `write_variant` from `scripts/lora_ablation.py`;
@@ -301,7 +323,9 @@ python3 plotting/summarize_knockout_patching.py
 `scripts/attention_patching_swap_detect.py`. The knockout/patching script runs in plain
 `transformers` (no vLLM). The zero-shot row of `tab:finetuning` is taken from the main
 runs in `results/qwen3-vl-8b/` (full CLEVRER, not the held-out split). The adapter
-checkpoint itself is not committed.
+(`adapter_config.json`, `adapter_model.safetensors`, 87 MB) is expected under
+`checkpoints/qwen3-vl-8b-lora-swap-detect-clevrer/checkpoint-714/`, which is gitignored;
+`run.sh` ships it to BSC, `cluster/karolina/sync.sh knockout` to Karolina.
 
 The earlier Qwen3-VL-2B pilot (`cluster/finetune_swap_detect.sbatch`,
 `config/models/qwen3-vl-2b-lora-swap-detect-clevrer.yaml`) is not reported in the paper.

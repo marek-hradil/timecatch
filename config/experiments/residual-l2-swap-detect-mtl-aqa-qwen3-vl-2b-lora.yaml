@@ -1,7 +1,7 @@
 model: qwen3-vl-2b-lora-swap-detect-clevrer
 dataset: mtl-aqa
 seed: 42
-script: residual_l2_swap_detect
+script: scripts/residual_l2_swap_detect
 
 slurm:
   qos: acc_ehpc

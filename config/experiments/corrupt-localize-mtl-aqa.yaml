@@ -1,7 +1,7 @@
 model: qwen2-5-vl-7b
 dataset: mtl-aqa
 seed: 42
-script: corrupt_localize
+script: scripts/corrupt_localize
 batch_size: 64
 
 slurm:

@@ -1,7 +1,7 @@
 model: gemma-4-e4b
 dataset: drive-lm
 seed: 42
-script: swap_localize
+script: scripts/swap_localize
 batch_size: 64
 
 slurm:

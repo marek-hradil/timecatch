@@ -15,4 +15,6 @@ export HF_HOME="$K_HF_CACHE"
 export TRANSFORMERS_OFFLINE=1
 export HF_HUB_OFFLINE=1
 
-python "scripts/${SCRIPT}.py" "$EXP" ${EXTRA_ARGS:-}
+# Experiment configs give `script: scripts/<name>`; accept a bare <name> too.
+SCRIPT="scripts/${SCRIPT#scripts/}"
+python "${SCRIPT}.py" "$EXP" ${EXTRA_ARGS:-}

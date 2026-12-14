@@ -1,7 +1,7 @@
 model: intern-vl-3
 dataset: clevrer
 seed: 42
-script: corrupt_detect
+script: scripts/corrupt_detect
 batch_size: 64
 
 slurm:

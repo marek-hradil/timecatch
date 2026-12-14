@@ -2,7 +2,7 @@ model: qwen3-vl-8b-thinking
 dataset: drive-lm
 seed: 42
 n: 100
-script: swap_detect
+script: scripts/swap_detect
 batch_size: 32
 
 slurm:
