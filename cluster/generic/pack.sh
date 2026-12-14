@@ -1,5 +1,5 @@
 #!/bin/bash
-# Step 1 (laptop). Bundle what the GPU runs need but git does not carry:
+# Step 1 (machine that has datasets/). Bundle what the GPU runs need but git does not carry:
 #   - the dataset manifests the configs point at (config/datasets/<key>.yaml)
 #   - only the frames those manifests reference (~1.7 GB of the ~17 GB dataset folders)
 #   - the swap-detect LoRA adapter used by knockout/patching
@@ -51,4 +51,13 @@ COPYFILE_DISABLE=1 tar --no-xattrs -cf "$OUT" -T "$list"
 rm -f "$list"
 du -h "$OUT" | cut -f1 | xargs echo "size:"
 shasum -a 256 "$OUT" | cut -d' ' -f1 | xargs echo "sha256:"
-echo "next: cluster/generic/push.sh $OUT"
+cat <<EOF
+next, either:
+  a) put the tar where the cluster can fetch it, and set G_DATA_SOURCE (+ G_DATA_SHA256) in
+     cluster/generic/env.sh; setup.sh on the cluster then downloads it. E.g. a private HF repo:
+       hf repo create <user>/timecatch-data --repo-type dataset --private
+       hf upload <user>/timecatch-data $OUT timecatch-data.tar --repo-type dataset
+       G_DATA_SOURCE=hf://<user>/timecatch-data/timecatch-data.tar
+     or scp it once to the cluster and set G_DATA_SOURCE to that path.
+  b) from this machine: cluster/generic/push.sh $OUT
+EOF

@@ -210,25 +210,53 @@ Runners take the set via `CFG_DIR` (default: the subset) and optional filter wor
 In the swap-task sets, rows match the main runs item by item; foreign-frame labels are drawn
 by the current corruption code and do not match the main (noise) runs.
 
-### Running on another SLURM cluster
+### Running on another cluster (SLURM or LSF)
 
-`cluster/generic/` covers any SLURM cluster with one GPU per job. Copy
-`cluster/generic/env.sh.example` to `cluster/generic/env.sh` (host, paths, account/partition,
-modules), then:
+`cluster/generic/` covers SLURM and LSF clusters with one GPU per job (`G_SCHEDULER`).
+Settings live in `cluster/generic/env.sh` (copy of `env.sh.example`, or of
+`env.dtu-p1.sh.example` for DTU's Pioneer Centre P1 cluster; gitignored).
+
+**Once, on a machine that has `datasets/`:** build the data bundle and put it where the
+cluster can fetch it.
 
 ```bash
-# laptop
-cluster/generic/pack.sh                 # 1. manifests + referenced frames (~1.7 GB) + LoRA adapter -> bundle/timecatch-data.tar
-cluster/generic/push.sh                 # 2. git checkout of HEAD on the cluster (must be committed + pushed), bundle, env.sh
-# cluster login node, in $G_REMOTE_DIR
-bash cluster/generic/setup.sh           # 3. .venv (vLLM 0.19.1), HF models, data check
-SMOKE=1 bash cluster/generic/submit.sh ablation-full     # 4a. 30-min smoke jobs on MTL-AQA
-bash cluster/generic/submit.sh ablation-full             # 4b. one job per config (also: video-full, foreign-named-full, knockout)
-PENDING=1 bash cluster/generic/submit.sh ablation-full   #     resubmit only configs without a complete run
-bash cluster/generic/collect.sh         # 5. outputs-<set>/ -> results/<set>/
-# laptop
-cluster/generic/pull.sh                 # 6. results/<set>/ back
+cluster/generic/pack.sh       # manifests + referenced frames (~1.7 GB) + LoRA adapter -> bundle/timecatch-data.tar, prints sha256
+hf repo create <user>/timecatch-data --repo-type dataset --private
+hf upload <user>/timecatch-data bundle/timecatch-data.tar timecatch-data.tar --repo-type dataset
 ```
+
+The current bundle is in the private dataset repo `marekhradil/timecatch-data`
+(`timecatch-data.tar`, 1,820,201,984 bytes, sha256 `f8d0143a…d05a`).
+
+**From anywhere, on the cluster login node:**
+
+```bash
+git clone <repo> timecatch && cd timecatch
+cp cluster/generic/env.sh.example cluster/generic/env.sh   # set G_DATA_SOURCE=hf://<user>/timecatch-data/timecatch-data.tar,
+                                                           # G_DATA_SHA256, G_HF_HOME, account/partition, modules
+bash cluster/generic/setup.sh                              # .venv (vLLM 0.19.1), HF login, fetch + extract bundle, HF models, data check
+SMOKE=1 bash cluster/generic/submit.sh ablation-full       # 30-min smoke jobs on MTL-AQA
+bash cluster/generic/submit.sh ablation-full               # one job per config (also: video-full, foreign-named-full, knockout)
+PENDING=1 bash cluster/generic/submit.sh ablation-full     # resubmit only configs without a complete run
+bash cluster/generic/collect.sh                            # outputs-<set>/ -> results/<set>/
+```
+
+No job runs longer than `G_JOB_HOURS` (default 4 h): `scripts/plan_jobs.py` splits configs
+with a larger time budget into parts (`--shard i/k`, `sharding.py`; e.g. InternVL3.5 thinking on
+CLEVRER becomes 13 jobs). Every random draw happens over the whole run before slicing, so the
+parts concatenated equal an unsplit run row for row; `collect.sh` merges them and flags missing
+or short parts, and `PENDING=1` resubmits only those. On LSF, `submit.sh` writes one `#BSUB`
+script per job to `logs/jobscripts/` and runs `bsub < script`; check with `bjobs`. `G_DATA_SOURCE` can also be an https link or a path on
+the cluster's filesystem.
+
+**DTU P1** (`env.dtu-p1.sh.example`): queue `p1` (H100 PCIe 80 GB, max 72 h, ~8 GPUs at
+once per person), login `login9.hpc.dtu.dk`; the checkout, venv, caches and models live in
+`/dtu/p1/<user>` because HOME has a 30 GB quota. Python comes from uv, because the P1 docs
+name no Python/CUDA modules. The `-gpu "num=1:mode=exclusive_process"` request is DTU's
+generic LSF syntax; P1's docs do not show one, so run the smoke jobs first and check the
+GPU line each job prints at the top of its `.out` log. From a
+machine with `datasets/` and ssh access, `cluster/generic/push.sh` does clone + bundle upload
+in one go instead, and `cluster/generic/pull.sh` copies `results/` back.
 
 Datasets are not in git (`/datasets/` is gitignored; DriveLM frames fall under nuScenes'
 terms and MTL-AQA has no stated license), so the bundle is the only way the frames travel.

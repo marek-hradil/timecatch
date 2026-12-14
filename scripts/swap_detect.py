@@ -10,6 +10,7 @@ from dataset import Dataset, SwapDataset, swap_pair
 from decoding import DETECT_PATTERN
 from inference import Model, Prompt, build_messages
 from results import Results
+from sharding import apply_shard
 
 
 def few_shot_examples(base: Dataset, scenarios, include_scene_desc: bool, seed: int):
@@ -52,14 +53,20 @@ def main(cfg: dict) -> None:
     video_mode = cfg["model"].get("video_mode", False)
     base = Dataset(cfg["dataset"]["path"], cfg["dataset"]["seq_len_min"], cfg["dataset"]["seq_len_max"], seed=cfg["seed"], manifest=cfg["dataset"].get("manifest"))
     scenarios = SwapDataset(base).sample_binary(cfg.get("n"), limit=cfg.get("limit"))
+    include_scene_desc = cfg.get("include_scene_descriptions", True)
+    # Few-shot draws run over the whole scenario list, before sharding, so a part's
+    # examples match the same rows of an unsharded run.
+    examples = few_shot_examples(base, scenarios, include_scene_desc, cfg["seed"]) if cfg.get("few_shot") else None
+    scenarios, part = apply_shard(scenarios, cfg.get("shard"))
+    if examples is not None:
+        examples, _ = apply_shard(examples, cfg.get("shard"))
     exp_name = f"swap_detect_{cfg['dataset']['name']}_{cfg['model']['name']}"
     if cfg.get("exp_suffix"):
         exp_name += f"_{cfg['exp_suffix']}"
+    exp_name += part
     results = Results(exp_name, cfg["model"]["name"], total=len(scenarios), out_dir=cfg.get("out_dir", "outputs"))
 
-    include_scene_desc = cfg.get("include_scene_descriptions", True)
     batch_size = cfg.get("batch_size", len(scenarios))
-    examples = few_shot_examples(base, scenarios, include_scene_desc, cfg["seed"]) if cfg.get("few_shot") else None
     thinking_rows = []
     for i in range(0, len(scenarios), batch_size):
         batch = scenarios[i:i + batch_size]
@@ -87,5 +94,9 @@ def main(cfg: dict) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("config")
+    parser.add_argument("--shard", help="i/k: run only part i of k (see sharding.py)")
     args = parser.parse_args()
-    main(load(args.config))
+    cfg = load(args.config)
+    if args.shard:
+        cfg["shard"] = args.shard
+    main(cfg)

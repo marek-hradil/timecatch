@@ -70,6 +70,7 @@ from transformers.integrations.sdpa_attention import sdpa_attention_forward
 
 from attention_patching_swap_detect import FIELDS, MODEL_ID, SEED, S, encode, frame_spans, run
 from dataset import Dataset, SwapDataset
+from sharding import apply_shard
 
 DATASET = ("clevrer-heldout", "datasets/CLEVRER", "scenes_finetune_heldout.json")
 N_SCENES = 200
@@ -231,6 +232,7 @@ def main():
     parser.add_argument("--tol", type=float, default=TOL,
                         help="self-check tolerance on p_yes/p_no; bf16 logits are coarse, "
                              "use ~1e-3 with --dtype float32")
+    parser.add_argument("--shard", help="i/k: score only part i of k of the --n scenes (see sharding.py)")
     parser.add_argument("--check-only", action="store_true",
                         help="run the self-checks on the first input, then exit")
     args = parser.parse_args()
@@ -265,7 +267,9 @@ def main():
     random.Random(SEED).shuffle(index)
     ds._index = index[:args.n]
     pairs = SwapDataset(ds).sample_paired(None)
-    print(f"{len(pairs)} scenes from {manifest}", flush=True)
+    # Slice after the full draw, so a part's swap positions match an unsharded run.
+    pairs, part = apply_shard(pairs, args.shard)
+    print(f"{len(pairs)} scenes from {manifest}{' (' + part.lstrip('_') + ')' if part else ''}", flush=True)
 
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     t0 = time.time()

@@ -8,6 +8,7 @@ from dataset import Dataset, CorruptDataset, donor_pools_from_config, system_pro
 from decoding import DETECT_PATTERN
 from inference import Model, Prompt, build_messages
 from results import Results
+from sharding import apply_shard
 
 
 def main(cfg: dict) -> None:
@@ -16,7 +17,8 @@ def main(cfg: dict) -> None:
     video_mode = cfg["model"].get("video_mode", False)
     base = Dataset(cfg["dataset"]["path"], cfg["dataset"]["seq_len_min"], cfg["dataset"]["seq_len_max"], seed=cfg["seed"], manifest=cfg["dataset"].get("manifest"))
     scenarios = CorruptDataset(base, corruption=cfg.get("corruption", "flip"), grid=cfg.get("grid", 4), donor_pools=donor_pools_from_config(cfg)).sample_binary(cfg.get("n"), limit=cfg.get("limit"))
-    exp_name = f"corrupt_detect_{cfg['dataset']['name']}_{cfg['model']['name']}"
+    scenarios, part = apply_shard(scenarios, cfg.get("shard"))  # after the full draw: rows match an unsharded run
+    exp_name = f"corrupt_detect_{cfg['dataset']['name']}_{cfg['model']['name']}{part}"
     results = Results(exp_name, cfg["model"]["name"], total=len(scenarios), out_dir=cfg.get("out_dir", "outputs"))
 
     include_scene_desc = cfg.get("include_scene_descriptions", True)
@@ -35,5 +37,9 @@ def main(cfg: dict) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("config")
+    parser.add_argument("--shard", help="i/k: run only part i of k (see sharding.py)")
     args = parser.parse_args()
-    main(load(args.config))
+    cfg = load(args.config)
+    if args.shard:
+        cfg["shard"] = args.shard
+    main(cfg)
