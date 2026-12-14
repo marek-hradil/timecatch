@@ -90,7 +90,7 @@ plan_args=(--hours "${G_JOB_HOURS:-4}" --factor "${G_TIME_FACTOR:-1}")
 [ -n "${PENDING:-}" ] && plan_args+=(--pending)
 [ -n "${SMOKE:-}" ] && plan_args+=(--smoke)
 [ "$SET" = knockout ] && plan_args+=(--n "${N:-999}")
-plan=$(python3 scripts/plan_jobs.py "$SET" "${plan_args[@]}" "$@")
+plan=$(.venv/bin/python scripts/plan_jobs.py "$SET" "${plan_args[@]}" "$@")
 njobs=$(printf "%s" "$plan" | grep -c . || true)
 echo "=== $SET: $njobs job(s) via $SCHED, max ${G_JOB_HOURS:-4} h each${SMOKE:+ (smoke)}${PENDING:+ (pending only)}"
 
