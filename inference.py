@@ -243,6 +243,7 @@ class Model:
         thinking_budget: int | None = None,
         thinking_style: str | None = None,
         mm_processor_kwargs: dict | None = None,
+        hf_overrides: dict | None = None,
     ):
         # Thinking models must generate freely — constrained sampling blocks <think>.
         self._thinking = thinking
@@ -283,9 +284,12 @@ class Model:
             # Some models (InternVL) ship custom code in their HF repo
             # and refuse to load without this flag.
             trust_remote_code=True,
-            # e.g. InternVL {"max_dynamic_patch": 3}: fewer tiles per image, so the
-            # 24 images of a 2-shot prompt fit the context.
             **({"mm_processor_kwargs": mm_processor_kwargs} if mm_processor_kwargs else {}),
+            # Overrides of the HF model config, e.g. InternVL {"max_dynamic_patch": 3}: fewer
+            # tiles per image, so the 24 images of a 2-shot prompt fit the context. (Not via
+            # mm_processor_kwargs: vLLM 0.19.1 also passes those to InternVLVideoProcessor,
+            # which rejects max_dynamic_patch.)
+            **({"hf_overrides": hf_overrides} if hf_overrides else {}),
             **self._llm_kwargs(
                 video_mode,
                 max_model_len,
@@ -313,6 +317,7 @@ class Model:
             thinking_budget=model_cfg.get("thinking_budget"),
             thinking_style=model_cfg.get("thinking_style"),
             mm_processor_kwargs=model_cfg.get("mm_processor_kwargs"),
+            hf_overrides=model_cfg.get("hf_overrides"),
         )
 
     # -- construction helpers --------------------------------------------------

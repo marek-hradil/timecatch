@@ -13,6 +13,10 @@ source .venv/bin/activate
 export HF_HOME="$G_HF_HOME"
 export HF_HUB_OFFLINE=1
 export TRANSFORMERS_OFFLINE=1
+# Per-job copy of the remote-code modules (InternVL's trust_remote_code files). A shared
+# $HF_HOME/modules is rewritten by every job at start-up, and parallel jobs then fail with
+# "No module named 'transformers_modules.OpenGVLab'".
+export HF_MODULES_CACHE="${TMPDIR:-/tmp}/hf_modules_${LSB_JOBID:-${SLURM_JOB_ID:-$$}}"
 if [ -n "${G_CACHE_DIR:-}" ]; then
   # vLLM, torch.compile and Triton caches default to ~/.cache and ~/.triton (small HOME quotas).
   export XDG_CACHE_HOME="$G_CACHE_DIR"

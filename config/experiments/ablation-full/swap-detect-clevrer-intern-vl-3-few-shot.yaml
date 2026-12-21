@@ -22,5 +22,5 @@ max_images: 24
 # InternVL tiles each image (up to 12 tiles + thumbnail, 256 tokens each), so 24
 # images overflow the context. Few-shot only: at most 3 tiles + thumbnail per image
 # (<= 1024 tokens), coarser than the Prompt A baseline's default tiling.
-mm_processor_kwargs:
+hf_overrides:
   max_dynamic_patch: 3
