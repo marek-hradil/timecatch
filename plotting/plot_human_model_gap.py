@@ -181,12 +181,19 @@ def draw_panel(ax, task):
     ax.set_xticks([0, 25, 50, 75, 100])
     ax.set_xticklabels(["0", "25", "50", "75", "100"], fontsize=12, color="black")
 
-    ax.set_xlabel("Accuracy (%)", fontsize=13, labelpad=5, color="black")
-    ax.set_title(
+    if task == "localize":
+        ax.set_xlabel("Accuracy (%)", fontsize=13, labelpad=5, color="black")
+    else:
+        ax.tick_params(axis="x", labelbottom=False)
+    ax.text(
+        1.01,
+        0.5,
         "Detection" if task == "detect" else "Localization",
+        transform=ax.transAxes,
+        rotation=270,
+        ha="left",
+        va="center",
         fontsize=12,
-        pad=8,
-        loc="left",
         color="black",
     )
 
@@ -199,7 +206,7 @@ def draw_panel(ax, task):
     ax.tick_params(axis="both", length=4, color="black")
 
 
-fig, axes = plt.subplots(2, 1, figsize=(6, 8))
+fig, axes = plt.subplots(2, 1, figsize=(6, 5.2), sharex=True)
 
 draw_panel(axes[0], "detect")
 draw_panel(axes[1], "localize")
@@ -232,7 +239,7 @@ legend_handles = [
 ]
 
 plt.tight_layout()
-plt.subplots_adjust(bottom=0.16)
+plt.subplots_adjust(bottom=0.23, hspace=0.08)
 
 fig.legend(
     handles=legend_handles,

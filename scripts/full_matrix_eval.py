@@ -18,8 +18,7 @@ lora_path to evaluate the zero-shot base model on the same items.
 Usage (vLLM eval venv):
     python3 scripts/full_matrix_eval.py <lora_path|none> <home_dataset_key> <out_dir> [heldout_manifest]
     # home_dataset_key one of: clevrer, craft, drive-lm, mtl-aqa
-    # heldout_manifest defaults to scenes_finetune_heldout.json; override for
-    # variant runs (e.g. mtl-aqa-full80's fresh scenes_finetune_heldout_full80.json)
+    # heldout_manifest defaults to scenes_finetune_heldout.json
 """
 
 import csv
