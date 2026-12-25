@@ -70,13 +70,17 @@ def main():
 
     print("Loading participant docs from Firestore...")
     all_participants = list(participants_col.stream())
-    pid_to_docs: dict[str, list] = {}
+    # Keyed by (pid, study_id): a submission's status belongs only to the
+    # session opened from that study's link. Matching by PID alone once copied
+    # APPROVED onto a manual session (study_id="test") under the same PID.
+    docs_by_key: dict[tuple[str, str], list] = {}
     for doc in all_participants:
         d = doc.to_dict()
-        pid = d.get("prolific_pid")
-        if pid:
-            pid_to_docs.setdefault(pid, []).append(doc.reference)
-    print(f"  {len(all_participants)} participant docs, {len(pid_to_docs)} unique PIDs")
+        pid, sid = d.get("prolific_pid"), d.get("study_id")
+        if pid and sid:
+            docs_by_key.setdefault((pid, sid), []).append(doc.reference)
+    print(f"  {len(all_participants)} participant docs, "
+          f"{len(docs_by_key)} (pid, study) sessions")
 
     if args.study_id:
         studies = [{"id": args.study_id, "name": args.study_id}]
@@ -109,7 +113,7 @@ def main():
             if not pid or not status:
                 continue
 
-            docs = pid_to_docs.get(pid, [])
+            docs = docs_by_key.get((pid, study_id), [])
             if not docs:
                 skipped += 1
                 continue

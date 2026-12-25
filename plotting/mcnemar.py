@@ -25,7 +25,7 @@ of no gap -- every one of the 40 per-dataset gaps favors the human. Pooling
 concatenates a model's outcome vector across all four datasets and runs the
 same exact McNemar test on the pooled discordant counts: still one test, still
 exact McNemar, just asking "human vs. this model, aggregated over datasets"
-(n~=143-167) instead of four separate underpowered per-dataset questions.
+(n=144 annotations) instead of four separate underpowered per-dataset questions.
 This is not the same as correcting for multiple comparisons (which shrinks
 significance) -- it is a different, larger, single test, decided in advance
 rather than chosen after seeing which cells failed.
@@ -105,13 +105,8 @@ def model_vector(path: Path, task: str) -> list[bool]:
     return out
 
 
-def human_vector(manifest_path: Path, task: str) -> list[bool]:
-    """One outcome per stimulus, in manifest order.
-
-    Multi-annotated stimuli are collapsed by unanimity -- verified that every
-    such stimulus has annotators in complete agreement, so this loses nothing
-    and needs no tie-break rule.
-    """
+def human_votes(manifest_path: Path, task: str) -> list[list[bool]]:
+    """Per stimulus (manifest order), one outcome per human annotation."""
     out = []
     for s in json.load(open(manifest_path))["stimuli"]:
         gt_raw = s["ground_truth"]
@@ -123,16 +118,33 @@ def human_vector(manifest_path: Path, task: str) -> list[bool]:
                 votes.append(bool(gt_raw) == ans)
             else:
                 if not isinstance(gt_raw, list) or not isinstance(ha, list):
+                    votes.append(False)
                     continue
                 g = (int(gt_raw[0]), int(gt_raw[1]))
                 a = (int(ha[0]), int(ha[1]))
                 votes.append(g == a or g == (a[1], a[0]))
-        if not votes:
-            out.append(False)
-            continue
-        assert len(set(votes)) == 1, f"annotators disagree on {s['scene_name']}"
-        out.append(votes[0])
+        out.append(votes)
     return out
+
+
+def paired_vectors(manifest_path: Path, csv_path: Path, task: str
+                   ) -> tuple[list[bool], list[bool]] | None:
+    """Paired outcomes, one pair per human annotation.
+
+    Model CSV rows align with manifest stimuli. A stimulus shown to k
+    participants yields k pairs, each pairing one annotator with the model's
+    single answer on that stimulus -- so n is the number of annotations
+    (36 per condition), matching print_human_comparison.py and the figure.
+    """
+    votes = human_votes(manifest_path, task)
+    mv = model_vector(csv_path, task)
+    if len(mv) != len(votes):
+        return None
+    hv_out, mv_out = [], []
+    for v, m in zip(votes, mv):
+        hv_out += v
+        mv_out += [m] * len(v)
+    return hv_out, mv_out
 
 
 def main() -> None:
@@ -149,15 +161,15 @@ def main() -> None:
             man = root / "human_subset" / f"{task}_{ds}.json"
             if not man.exists():
                 continue
-            hv = human_vector(man, task)
             for m in models:
                 cp = root / "results" / m / f"human_{task}_{ds}.csv"
                 if not cp.exists():
                     continue
-                mv = model_vector(cp, task)
-                if len(mv) != len(hv):
+                pv = paired_vectors(man, cp, task)
+                if pv is None:
                     print(f"  !! length mismatch {task} {ds} {m}")
                     continue
+                hv, mv = pv
                 a, b, c, d = contingency(hv, mv)
                 p = mcnemar_exact(a, b, c, d)
                 ha, ma = 100 * sum(hv) / len(hv), 100 * sum(mv) / len(mv)
@@ -181,9 +193,10 @@ def main() -> None:
                 cp = root / "results" / m / f"human_{task}_{ds}.csv"
                 if not (man.exists() and cp.exists()):
                     continue
-                hv, mv = human_vector(man, task), model_vector(cp, task)
-                if len(hv) != len(mv):
+                pv = paired_vectors(man, cp, task)
+                if pv is None:
                     continue
+                hv, mv = pv
                 hv_all += hv
                 mv_all += mv
             if not hv_all:

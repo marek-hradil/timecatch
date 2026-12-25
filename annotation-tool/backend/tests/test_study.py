@@ -5,7 +5,6 @@ Run from annotation-tool/:
     uv run pytest backend/tests/test_study.py -v
 """
 import sys
-import tempfile
 from pathlib import Path
 
 import pytest
@@ -14,14 +13,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
 
 from backend.config import SAMPLES_PER_PARTICIPANT, VALID_DATASETS, VALID_TASKS
-from backend.db import (
-    count_annotations,
-    decode_answer,
-    init_db,
-    mark_completed,
-    upsert_annotation,
-    upsert_participant,
-)
+from backend.db import decode_answer
 from backend.sampling import sample_binary_paths, sample_position_paths
 from backend.study import build_plan, ground_truth_for, pid_to_seed
 
@@ -197,42 +189,7 @@ def test_ground_truth_for_localize():
         assert j == i + 1
 
 
-# ── SQLite DB layer ───────────────────────────────────────────────────────────
-
-@pytest.fixture()
-def tmp_db(tmp_path):
-    db = tmp_path / "test.db"
-    init_db(db)
-    return db
-
-
-def test_upsert_participant(tmp_db):
-    upsert_participant(tmp_db, "p1", "CRAFT", "detect", 42)
-    # Second call must not raise or duplicate
-    upsert_participant(tmp_db, "p1", "CRAFT", "detect", 99)
-    # Count rows via annotations table (participants table is not exposed,
-    # but we can verify via annotation count starting at 0)
-    assert count_annotations(tmp_db, "p1", "CRAFT", "detect") == 0
-
-
-def test_upsert_annotation_idempotent(tmp_db):
-    upsert_participant(tmp_db, "p1", "CRAFT", "detect", 42)
-    upsert_annotation(tmp_db, "p1", "CRAFT", "detect", 0, "scene_a", 6, True, True)
-    upsert_annotation(tmp_db, "p1", "CRAFT", "detect", 0, "scene_a", 6, True, False)  # update
-    assert count_annotations(tmp_db, "p1", "CRAFT", "detect") == 1
-
-
-def test_count_annotations(tmp_db):
-    upsert_participant(tmp_db, "p1", "CRAFT", "detect", 42)
-    for i in range(5):
-        upsert_annotation(tmp_db, "p1", "CRAFT", "detect", i, f"scene_{i}", 5, True, False)
-    assert count_annotations(tmp_db, "p1", "CRAFT", "detect") == 5
-
-
-def test_mark_completed(tmp_db):
-    upsert_participant(tmp_db, "p1", "CRAFT", "detect", 42)
-    mark_completed(tmp_db, "p1", "CRAFT", "detect")  # must not raise
-
+# ── Answer decoding ───────────────────────────────────────────────────────────
 
 def test_decode_answer_detect():
     assert decode_answer("true", "detect") is True

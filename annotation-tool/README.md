@@ -64,29 +64,32 @@ gcloud run deploy annotation-tool \
 
 ## Session & Sampling
 
-- Sessions are keyed by `(prolific_pid, dataset, task)` — same triple always resumes the same session.
-- Seed = `SHA-256(prolific_pid) % 2^31`. Deterministic across restarts.
-- 15 samples per participant. Detect: ~50/50 swapped/unswapped. Localize: always swapped.
+- Sessions are keyed by `(prolific_pid, dataset, task, scene_id)` (`scene_id` is `main` for the study; `test` for manual testing) — the same key always resumes the same session.
+- Seed = `SHA-256(prolific_pid) % 2^31`. Deterministic across restarts, so the same PID gets the same sequences even in a new session.
+- 15 samples per participant: 12 regular + 3 fixed attention checks (`backend/attention_checks.json`), interleaved by the seed. Detect: ~50/50 swapped/unswapped. Localize: always swapped.
 - Swap position drawn uniformly from the n−1 adjacent pairs.
 - Annotations are saved to Firestore immediately on each response.
-- To reset a test session, delete the Firestore documents with the matching `(prolific_pid, dataset, task)` key.
+- To reset a test session, delete the Firestore documents with the matching key.
+- Test with made-up PIDs, never a real participant's PID: it would replay their sequences under a new session.
 
 ## Firestore Collections
 
-- `participants` — doc ID: `{pid}__{dataset}__{task}`, fields: prolific_pid, dataset, task, seed, created_at, completed_at
-- `annotations` — doc ID: `{pid}__{dataset}__{task}__{sample_index}`, fields: prolific_pid, dataset, task, sample_index, sample_name, n_frames, ground_truth, human_answer, answered_at
+- `participants` — doc ID: `{pid}__{dataset}__{task}__{scene_id}`, fields: prolific_pid, dataset, task, scene_id, seed, study_id, session_id, created_at, completed_at, prolific_status (written by `sync_prolific.py`), instruction metrics.
+- `annotations` — doc ID: `{pid}__{dataset}__{task}__{sample_index}__{scene_id}`, fields: prolific_pid, dataset, task, scene_id, sample_index, sample_name, n_frames, ground_truth, human_answer, is_attention_check, answered_at, view metrics.
+- Docs from the 2026-06-20 CRAFT/detect pilot use the older keys without `__{scene_id}`.
 
 ## Instruction Files
 
 Per-condition markdown files live in `backend/instructions/{DATASET}_{TASK}.md`.
 Images and videos referenced in instructions are stored in `introductions/` locally and at `gs://lamp-annotation-datasets/introductions/` in GCS.
 
-## Human Study Results (local annotations)
+## Study Data → Paper
 
-2 participants per condition · 15 sequences each · 30 annotations per condition · 240 total.
+1. `backend/sync_prolific.py --token …` — copy each Prolific submission's status onto the participant doc from the same study (matched on PID **and** study ID).
+2. `backend/check_participant.py` / `backend/study_results.py` — per-participant accuracy and attention-check results.
+3. `backend/export_human_subset.py` — writes `human_subset/*.json` at the repo root: the exact stimuli approved participants saw, attention checks excluded. Models are run on these (`scripts/human_swap_{detect,localize}.py`).
+4. `plotting/print_human_comparison.py`, `plotting/plot_human_model_gap.py`, `plotting/mcnemar.py` — paper figure and tests.
 
-| Task | CRAFT | CLEVRER | DriveLM | MTL-AQA | Avg |
-|------|-------|---------|---------|---------|-----|
-| Detect | 100.0% | 90.0% | 93.3% | 83.3% | 91.7% |
-| Localize | 100.0% | 96.7% | 96.7% | 96.7% | 97.5% |
-| **Overall** | | | | | **94.6%** |
+Reported study: 24 approved participants, 3 per (dataset, task), 12 scored sequences each → 36 annotations per condition. `export_human_subset.py` excludes, via `EXCLUDED_STUDY_IDS`:
+- study `6a3640ba…` — CRAFT/detect pilot (2 participants) on the pre-rebuild platform, superseded by study `6a36ca31…`;
+- `study_id = test` — a manual session opened under a pilot participant's PID.

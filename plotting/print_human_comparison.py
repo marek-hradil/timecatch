@@ -124,8 +124,27 @@ def human_accuracy(manifests: dict[CellKey, dict]) -> dict[CellKey, float | None
 # Model accuracy from results CSVs
 # ---------------------------------------------------------------------------
 
-def load_model_results(root: Path) -> dict[str, dict[CellKey, float | None]]:
+def _weight_by_annotations(rows: list[dict], manifest: dict | None) -> list[dict]:
+    """Repeat each CSV row once per human annotation of its stimulus.
+
+    CSV rows align with manifest stimuli; a stimulus annotated by k
+    participants counts k times, as on the human side.
+    """
+    if manifest is None:
+        return rows
+    stimuli = manifest["stimuli"]
+    assert len(rows) == len(stimuli), "CSV/manifest length mismatch"
+    out = []
+    for r, s in zip(rows, stimuli):
+        assert r["scenario"] == s["scene_name"], (r["scenario"], s["scene_name"])
+        out += [r] * len(s["annotations"])
+    return out
+
+
+def load_model_results(root: Path, manifests: dict[CellKey, dict] | None = None
+                       ) -> dict[str, dict[CellKey, float | None]]:
     """Returns {model_key: {(task, ds_stem): accuracy}}"""
+    manifests = manifests or {}
     results: dict[str, dict[CellKey, float | None]] = {}
     for model_key in MODEL_ORDER:
         model_dir = root / "results" / model_key
@@ -140,6 +159,7 @@ def load_model_results(root: Path) -> dict[str, dict[CellKey, float | None]]:
                     continue
                 with open(csv_path, newline="") as f:
                     rows = list(csv.DictReader(f))
+                rows = _weight_by_annotations(rows, manifests.get((task, ds_stem)))
                 if task == "swap_detect":
                     cells[(task, ds_stem)] = _acc_detect(rows)
                 else:
@@ -182,11 +202,11 @@ def print_plain(
     print()
 
     # stimulus counts
-    print(f"{'n (stimuli)':<{name_w}}", end="")
+    print(f"{'n (annotations)':<{name_w}}", end="")
     for task in TASKS:
         for ds_stem in DATASETS:
             m = manifests.get((task, ds_stem))
-            n = len(m["stimuli"]) if m else 0
+            n = sum(len(s["annotations"]) for s in m["stimuli"]) if m else 0
             print(f"  {n:>{col_w}}", end="")
     print()
 
@@ -278,7 +298,7 @@ def main() -> None:
         sys.exit("No human_subset/*.json manifests found. Run export_human_subset.py first.")
 
     human = human_accuracy(manifests)
-    model_results = load_model_results(root)
+    model_results = load_model_results(root, manifests)
 
     if args.plain:
         print_plain(human, model_results, manifests)

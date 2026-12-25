@@ -43,6 +43,15 @@ _DS_FILENAME = {
 }
 
 
+# Sessions that are not part of the reported study:
+#   6a3640ba…  — CRAFT/detect pilot on the pre-rebuild platform (2026-06-20 morning;
+#                old 3-part doc keys, no onboarding metrics). Superseded by study
+#                6a36ca31… for that condition.
+#   test       — manual session opened without a Prolific STUDY_ID, under a pilot
+#                participant's PID; sync_prolific.py marked it APPROVED by PID.
+EXCLUDED_STUDY_IDS = {"6a3640ba07e4ce7204c6e0de", "test"}
+
+
 def _shown_order(frame_urls: list[str]) -> list[int]:
     """Extract original frame indices from frame URLs (stem = original index)."""
     return [int(Path(url).stem) for url in frame_urls]
@@ -68,8 +77,21 @@ def main() -> None:
         p.to_dict() for p in all_participants
         if p.to_dict().get("prolific_status") == "APPROVED"
         and p.to_dict().get("scene_id", "main") == "main"
+        and p.to_dict().get("study_id") not in EXCLUDED_STUDY_IDS
     ]
-    print(f"  {len(all_participants)} total, {len(approved)} approved")
+    print(f"  {len(all_participants)} total, {len(approved)} approved "
+          f"(excluding studies {sorted(EXCLUDED_STUDY_IDS)})")
+
+    # One session per (pid, dataset, task): the annotation index below is keyed
+    # by that triple, so a second participant doc would re-append the same
+    # answers. Refuse rather than silently double-count.
+    seen = set()
+    for p in approved:
+        key = (p["prolific_pid"], p.get("dataset"), p.get("task"))
+        if key in seen:
+            sys.exit(f"Duplicate approved session for {key}; add its study_id "
+                     f"to EXCLUDED_STUDY_IDS or fix Firestore.")
+        seen.add(key)
 
     if not approved:
         print("No approved participants found. Run sync_prolific.py first.")

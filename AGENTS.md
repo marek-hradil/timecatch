@@ -29,7 +29,7 @@ Mind the hedging — the camera-ready deliberately weakened the earlier absolute
 
 **Two baselines used in evaluation:**
 - **Corruption baseline** — one frame flipped upside down (paper version: replaced with Gaussian noise, where models performed near-ceiling), confirming they attend to the sequence
-- **Human baseline** — per-dataset ranges, not single numbers: 75.0–91.7% temporal detection, 83.3–88.9% temporal localization (see the Human Study section below)
+- **Human baseline** — per-dataset ranges, not single numbers: 75.0–94.4% temporal detection, 83.3–88.9% temporal localization (see the Human Study section below)
 
 **Key finding on prompting:** Removing scene descriptions has *very different* magnitudes by task — it produces only modest changes on temporal tasks, but massive gains on frame-level localization specifically (e.g. InternVL3.5-8B: +39.6pp on CLEVRER, +66.0pp on MTL-AQA frame-localize; see `tab:no_scene_desc_delta`). Scene descriptions appear to act as a textual distractor/shortcut more than a temporal-attention shortcut — the effect is concentrated on the *frame-level* control task, not the temporal one. Enabling "thinking"/reasoning mode gives mixed, dataset-dependent results on temporal tasks with no consistent overall benefit.
 
@@ -182,7 +182,7 @@ Custom annotation platform (`annotation-tool/`) integrating with Prolific. **Stu
 - Human-vs-model comparison in the paper (`fig:human_results`) is run on a fixed subset of **72 samples per dataset**, not the full annotated set.
 
 Human scores are **per-dataset ranges, not single numbers** — do not quote "91.7%/97.5%" as overall figures:
-- Temporal detection: 75.0%–91.7% across datasets (best: CRAFT; worst: DriveLM)
+- Temporal detection: 75.0%–94.4% across datasets (best: CRAFT; worst: DriveLM)
 - Temporal localization: 83.3%–88.9% across datasets
 - Frame-level tasks: ~100% for humans (trivial control condition)
 - No evaluated VLM exceeds 70% temporal-detect accuracy or 50% temporal-localize accuracy on any dataset — the human/VLM gap holds dataset-by-dataset, not just on average.

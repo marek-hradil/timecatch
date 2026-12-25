@@ -29,7 +29,7 @@ and temporal consistency can be evaluated in isolation.
 **Core finding.** In the main evaluation setting, VLMs reliably detect and localize
 frame-level anomalies (up to 99.6% / 99.4%) but generally perform near chance on temporal
 anomaly detection (best: 57.4%) with limited localization (best: 43.2%). Humans reach
-75.0–91.7% and 83.3–88.9% respectively on the same subset. Analyses across model scale,
+75.0–94.4% and 83.3–88.9% respectively on the same subset. Analyses across model scale,
 prompting, sequence length, and visual similarity show performance can improve under some
 conditions — notably larger scale and removing scene descriptions — while substantial
 gaps remain.
@@ -342,7 +342,7 @@ meaningfully helpful for spotting swaps.
   `scripts/human_swap_detect.py` / `scripts/human_swap_localize.py`.
 
 Human scores are **per-dataset ranges, not single numbers**: temporal detection
-75.0–91.7% (best CRAFT, worst DriveLM), temporal localization 83.3–88.9%, and ~100% on
+75.0–94.4% (best CRAFT, worst DriveLM), temporal localization 83.3–88.9%, and ~100% on
 the frame-level control tasks. On the shared subset no evaluated VLM exceeds 70% temporal
 detection or 50% temporal localization on any dataset — the gap holds dataset by dataset,
 not just on average.
