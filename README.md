@@ -379,7 +379,6 @@ python3 plotting/summarize_knockout_patching.py results/knockout-patching/unifie
 # cluster: cluster/knockout_patching.sbatch (BSC), cluster/karolina/knockout_patching.sbatch
 ```
 
-`scripts/lora_ablation_thirds.py` imports `write_variant` from `scripts/lora_ablation.py`;
 `scripts/unified_knockout_patching.py` imports its encoding and attention hooks from
 `scripts/attention_patching_swap_detect.py`. The knockout/patching script runs in plain
 `transformers` (no vLLM). The zero-shot row of `tab:finetuning` is taken from the main

@@ -208,7 +208,7 @@ Two experiments on top of that checkpoint, both moved here from the sibling `../
 | Paper item | Script | Results | Printer |
 |---|---|---|---|
 | `tab:finetuning` full / zero-shot rows | `scripts/full_matrix_eval.py` (`MODEL_ID=Qwen/Qwen3-VL-8B-Instruct`) | `results/finetune-eval-8b/qwen3-vl-8b-{ft,zs}/` | `plotting/print_finetune_thirds_table.py` |
-| `tab:finetuning` E/M/L band rows | `scripts/lora_ablation_thirds.py` (zeroes `lora_B` per third: 0–11, 12–23, 24–35; imports `scripts/lora_ablation.py`) | `results/lora-thirds-8b/` | same |
+| `tab:finetuning` E/M/L band rows | `scripts/lora_ablation_thirds.py` (zeroes `lora_B` per third: 0–11, 12–23, 24–35) | `results/lora-thirds-8b/` | same |
 | `tab:knockout_patching` | `scripts/unified_knockout_patching.py` (HF transformers, custom attention; imports `scripts/attention_patching_swap_detect.py`) | `results/knockout-patching/` | `plotting/summarize_knockout_patching.py` |
 | `fig:finetune_loss` | ms-swift log | `results/finetune/qwen3-vl-8b-lora/logging.jsonl` | `plotting/plot_finetune_loss.py` |
 
